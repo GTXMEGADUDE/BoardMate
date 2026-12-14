@@ -1,0 +1,79 @@
+@model IEnumerable<BoardMate.Models.MeterReading>
+
+@{
+    ViewData["Title"] = "Meter Readings";
+    var rooms = (List<Room>)ViewBag.Rooms;
+    int? year = ViewBag.Year;
+    int? month = ViewBag.Month;
+}
+
+<div class="page-header">
+    <div>
+        <h1>Meter Readings</h1>
+        <p class="subtitle">Monthly electric and water readings of each room</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        Add Reading
+    </a>
+</div>
+
+<div class="filter-bar">
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+        <input type="number" name="year" value="@year" placeholder="Year" class="form-control w-auto" style="max-width:110px" />
+        <select name="month" class="form-select w-auto">
+            <option value="">All months</option>
+            @for (int m = 1; m <= 12; m++)
+            {
+                <option value="@m" selected="@(month == m)">@(new DateTime(2000, m, 1).ToString("MMMM"))</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-outline-secondary">Filter</button>
+        <a asp-action="Index" class="btn btn-link">Clear</a>
+    </form>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Month</th>
+            <th>Room</th>
+            <th class="num">Electric (kWh)</th>
+            <th class="num">Electric Cost</th>
+            <th class="num">Water (cu. m.)</th>
+            <th class="num">Water Cost</th>
+            <th class="num">Total</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var reading in Model)
+        {
+            <tr>
+                <td>@reading.PeriodName</td>
+                <td>Room @rooms.FirstOrDefault(r => r.Id == reading.RoomId)?.RoomNumber</td>
+                <td class="num">@reading.ElectricPrevious.ToString("N0") &rarr; @reading.ElectricCurrent.ToString("N0") = <strong>@reading.ElectricConsumption.ToString("N0")</strong></td>
+                <td class="num">₱@reading.ElectricCost.ToString("N2")</td>
+                <td class="num">@reading.WaterPrevious.ToString("N0") &rarr; @reading.WaterCurrent.ToString("N0") = <strong>@reading.WaterConsumption.ToString("N0")</strong></td>
+                <td class="num">₱@reading.WaterCost.ToString("N2")</td>
+                <td class="num fw-semibold">₱@reading.TotalCost.ToString("N2")</td>
+                <td>
+                    <a asp-action="Details"
+                       asp-route-id="@reading.Id"
+                       class="btn btn-info btn-sm">Details</a>
+
+                    <a asp-action="Edit"
+                       asp-route-id="@reading.Id"
+                       class="btn btn-warning btn-sm">Edit</a>
+
+                    <a asp-action="Delete"
+                       asp-route-id="@reading.Id"
+                       class="btn btn-danger btn-sm">Delete</a>
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="8" class="text-muted">No readings found.</td></tr>
+        }
+    </tbody>
+</table>

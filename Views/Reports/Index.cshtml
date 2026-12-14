@@ -1,0 +1,72 @@
+@{
+    ViewData["Title"] = "Reports";
+    var years = (List<int>)ViewBag.Years;
+}
+
+<div class="page-header">
+    <div>
+        <h1>Reports</h1>
+        <p class="subtitle">Every report can be printed or saved as PDF, and exported to Excel (CSV).</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2>Income Report</h2>
+                <p class="text-muted">Rent, utilities and other charges billed, and the amount collected, for each month of the year.</p>
+                <form asp-action="Income" method="get" class="d-flex gap-2">
+                    <select name="year" class="form-select w-auto">
+                        @foreach (var y in years) { <option value="@y">@y</option> }
+                    </select>
+                    <button type="submit" class="btn btn-primary">Open</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2>Occupancy Report</h2>
+                <p class="text-muted">Beds per room today, and the occupancy rate of each month based on the days beds were used.</p>
+                <form asp-action="Occupancy" method="get" class="d-flex gap-2">
+                    <select name="year" class="form-select w-auto">
+                        @foreach (var y in years) { <option value="@y">@y</option> }
+                    </select>
+                    <button type="submit" class="btn btn-primary">Open</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2>Collections Report</h2>
+                <p class="text-muted">Every payment received in a month or in the whole year, with totals per payment method.</p>
+                <form asp-action="Collections" method="get" class="d-flex flex-wrap gap-2">
+                    <select name="month" class="form-select w-auto">
+                        <option value="">Whole year</option>
+                        @for (int m = 1; m <= 12; m++)
+                        {
+                            <option value="@m" selected="@(m == DateTime.Today.Month)">@(new DateTime(2000, m, 1).ToString("MMMM"))</option>
+                        }
+                    </select>
+                    <select name="year" class="form-select w-auto">
+                        @foreach (var y in years) { <option value="@y">@y</option> }
+                    </select>
+                    <button type="submit" class="btn btn-primary">Open</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2>Balances Due Report</h2>
+                <p class="text-muted">Tenants with unpaid balances, how much is past due, and their parent/guardian contact.</p>
+                <a asp-action="Balances" class="btn btn-primary">Open</a>
+            </div>
+        </div>
+    </div>
+</div>

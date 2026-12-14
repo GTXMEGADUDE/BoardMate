@@ -1,0 +1,57 @@
+@model BoardMate.Models.User
+
+@{
+    ViewData["Title"] = "User Details";
+    var linkedTenants = (List<Tenant>)ViewBag.LinkedTenants;
+}
+
+<h1>User Details</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">User ID</dt>
+    <dd class="col-sm-9">@Model.Id</dd>
+
+    <dt class="col-sm-3">Full Name</dt>
+    <dd class="col-sm-9">@Model.FullName</dd>
+
+    <dt class="col-sm-3">Username</dt>
+    <dd class="col-sm-9">@Model.Username</dd>
+
+    <dt class="col-sm-3">Role</dt>
+    <dd class="col-sm-9">@(Model.Role == Roles.Guardian ? "Parent/Guardian" : Model.Role)</dd>
+
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+
+    <dt class="col-sm-3">Contact Number</dt>
+    <dd class="col-sm-9">@Model.ContactNumber</dd>
+
+    <dt class="col-sm-3">Status</dt>
+    <dd class="col-sm-9">@(Model.IsActive ? "Active" : "Deactivated")</dd>
+
+    <dt class="col-sm-3">Date Created</dt>
+    <dd class="col-sm-9">@Model.CreatedAt.ToLocalTime().ToString("MMMM d, yyyy h:mm tt")</dd>
+
+    <dt class="col-sm-3">Linked Tenant Records</dt>
+    <dd class="col-sm-9">
+        @if (linkedTenants.Count == 0)
+        {
+            <span class="text-muted">None. Link this account from the tenant's Edit page.</span>
+        }
+        @foreach (var tenant in linkedTenants)
+        {
+            <div>
+                <a asp-controller="Tenants" asp-action="Details" asp-route-id="@tenant.Id">@tenant.FullName</a>
+                (@(tenant.UserId == Model.Id ? "own account" : "as parent/guardian"))
+            </div>
+        }
+    </dd>
+</dl>
+
+<a asp-action="Edit"
+   asp-route-id="@Model.Id"
+   class="btn btn-warning">Edit</a>
+
+<a asp-action="Index" class="btn btn-secondary">
+    Back to Users
+</a>

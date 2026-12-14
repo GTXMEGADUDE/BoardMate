@@ -1,0 +1,102 @@
+@model BoardMate.Models.Payment
+
+@{
+    ViewData["Title"] = "Receipt " + Model.ReceiptNumber;
+    var tenant = (Tenant?)ViewBag.Tenant;
+    var bill = (Bill?)ViewBag.Bill;
+    var setting = (Setting)ViewBag.Setting;
+    string bedName = ViewBag.BedName;
+    bool isStaff = User.IsStaff();
+}
+
+<div class="page-header no-print">
+    <h1>Official Receipt</h1>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+        @if (isStaff)
+        {
+            <a asp-controller="Payments" asp-action="Create" class="btn btn-outline-primary">Record Another Payment</a>
+            <a asp-controller="Payments" asp-action="Index" class="btn btn-secondary">Back to Payments</a>
+        }
+        else
+        {
+            <a asp-controller="Portal" asp-action="Receipts" class="btn btn-secondary">Back to Receipts</a>
+        }
+    </div>
+</div>
+
+<div class="receipt">
+    <div class="text-center mb-3">
+        <div class="fw-bold fs-5">@setting.BoardingHouseName</div>
+        <div class="small text-muted">@setting.Address</div>
+        <div class="small text-muted">@setting.ContactNumber</div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-end border-top border-bottom py-2 mb-3">
+        <div class="receipt-title">Official Receipt</div>
+        <div class="text-end">
+            <div class="fw-bold">@Model.ReceiptNumber</div>
+            <div class="small">@Model.PaymentDate.ToString("MMMM d, yyyy")</div>
+        </div>
+    </div>
+
+    <p class="mb-1 text-muted small">Received from</p>
+    <p class="fw-semibold mb-3">@tenant?.FullName <span class="fw-normal text-muted">&middot; @bedName</span></p>
+
+    <div class="text-center my-4">
+        <div class="text-muted small">Amount received</div>
+        <div class="receipt-amount">₱@Model.Amount.ToString("N2")</div>
+    </div>
+
+    <dl class="row small mb-3">
+        <dt class="col-5">Payment for</dt>
+        <dd class="col-7">@Model.PaymentFor @(bill != null ? "- " + bill.PeriodName + " (" + bill.BillNumber + ")" : "")</dd>
+
+        <dt class="col-5">Payment method</dt>
+        <dd class="col-7">@Model.Method</dd>
+
+        @if (!string.IsNullOrEmpty(Model.ReferenceNumber))
+        {
+            <dt class="col-5">Reference no.</dt>
+            <dd class="col-7">@Model.ReferenceNumber</dd>
+        }
+
+        @if (bill != null)
+        {
+            <dt class="col-5">Bill total</dt>
+            <dd class="col-7">₱@bill.TotalAmount.ToString("N2")</dd>
+
+            <dt class="col-5">Balance after all payments</dt>
+            <dd class="col-7">₱@Math.Max(0, bill.Balance).ToString("N2")</dd>
+        }
+
+        @if (Model.PaymentFor == "Deposit" && tenant != null)
+        {
+            <dt class="col-5">Deposit paid so far</dt>
+            <dd class="col-7">₱@tenant.DepositPaid.ToString("N2") of ₱@tenant.DepositRequired.ToString("N2")</dd>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.Remarks))
+        {
+            <dt class="col-5">Remarks</dt>
+            <dd class="col-7">@Model.Remarks</dd>
+        }
+    </dl>
+
+    <div class="row mt-5 small text-center">
+        <div class="col-6"></div>
+        <div class="col-6">
+            <div class="fw-semibold">@ViewBag.ReceivedBy</div>
+            <div class="border-top pt-1">Received by</div>
+        </div>
+    </div>
+
+    <p class="text-center small text-muted mt-4 mb-0">Thank you for your payment.</p>
+</div>
+
+@if (isStaff && User.IsInRole(Roles.Owner))
+{
+    <div class="text-center mt-3 no-print">
+        <a asp-controller="Payments" asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">Void this payment</a>
+    </div>
+}

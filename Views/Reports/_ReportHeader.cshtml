@@ -1,0 +1,40 @@
+@* Title, year filter, print and export buttons shared by the reports *@
+@inject ISettingService SettingService
+@{
+    var setting = await SettingService.GetSettingAsync();
+    var years = ViewBag.Years as List<int>;
+    int? year = ViewBag.Year;
+    string action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+
+<div class="print-only mb-3">
+    <div class="fw-bold fs-5">@setting.BoardingHouseName</div>
+    <div class="small">@setting.Address &middot; Printed @DateTime.Now.ToString("MMMM d, yyyy h:mm tt")</div>
+</div>
+
+<div class="page-header">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        <p class="subtitle">@ViewData["Subtitle"]</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2 no-print">
+        @if (years != null && year != null)
+        {
+            <form method="get" class="d-flex gap-2">
+                @if (ViewBag.Month != null)
+                {
+                    <input type="hidden" name="month" value="@ViewBag.Month" />
+                }
+                <select name="year" class="form-select w-auto" onchange="this.form.submit()">
+                    @foreach (var y in years)
+                    {
+                        <option value="@y" selected="@(y == year)">@y</option>
+                    }
+                </select>
+            </form>
+        }
+        <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print / Save as PDF</button>
+        <a href="@Url.Action(action, new { year = year, month = ViewBag.Month, export = "csv" })" class="btn btn-success">Export to Excel (CSV)</a>
+        <a asp-action="Index" class="btn btn-secondary">All Reports</a>
+    </div>
+</div>

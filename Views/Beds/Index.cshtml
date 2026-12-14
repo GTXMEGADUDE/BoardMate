@@ -1,0 +1,107 @@
+@model IEnumerable<BoardMate.Models.Bed>
+
+@{
+    ViewData["Title"] = "Bed Spaces";
+    var rooms = (List<Room>)ViewBag.Rooms;
+    var tenants = (List<Tenant>)ViewBag.Tenants;
+    bool isOwner = User.IsInRole(Roles.Owner);
+    int? roomId = ViewBag.RoomId;
+    string? status = ViewBag.Status;
+}
+
+<div class="page-header">
+    <div>
+        <h1>Bed Spaces</h1>
+        @if (isOwner)
+        {
+            <p class="text-muted mb-1">Only available beds with no tenant links or assignment history can be deleted.</p>
+        }
+        <p class="subtitle">@Model.Count() bed(s) shown</p>
+    </div>
+    @if (isOwner)
+    {
+        <a asp-action="Create" asp-route-roomId="@roomId" class="btn btn-primary">
+            Add New Bed
+        </a>
+    }
+</div>
+
+<div class="filter-bar">
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+        <select name="roomId" class="form-select w-auto">
+            <option value="">All rooms</option>
+            @foreach (var room in rooms)
+            {
+                <option value="@room.Id" selected="@(roomId == room.Id)">Room @room.RoomNumber</option>
+            }
+        </select>
+        <select name="status" class="form-select w-auto">
+            <option value="">All statuses</option>
+            @foreach (var s in BedStatus.All)
+            {
+                <option value="@s" selected="@(status == s)">@s</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-outline-secondary">Filter</button>
+        <a asp-action="Index" class="btn btn-link">Clear</a>
+    </form>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Room</th>
+            <th>Bed</th>
+            <th>Type</th>
+            <th class="num">Monthly Rate</th>
+            <th>Status</th>
+            <th>Tenant</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var bed in Model)
+        {
+            var room = rooms.FirstOrDefault(r => r.Id == bed.RoomId);
+            var tenant = tenants.FirstOrDefault(t => t.BedId == bed.Id && (t.Status == TenantStatus.Active || t.Status == TenantStatus.Reserved));
+            <tr>
+                <td>Room @room?.RoomNumber</td>
+                <td class="fw-semibold">@bed.BedLabel</td>
+                <td>@bed.BedType</td>
+                <td class="num">₱@bed.MonthlyRate.ToString("N2")</td>
+                <td><partial name="_BedStatus" model="bed.Status" /></td>
+                <td>
+                    @if (tenant != null)
+                    {
+                        <a asp-controller="Tenants" asp-action="Details" asp-route-id="@tenant.Id">@tenant.FullName</a>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Details"
+                       asp-route-id="@bed.Id"
+                       class="btn btn-info btn-sm">Details</a>
+
+                    @if (bed.Status == BedStatus.Available)
+                    {
+                        <a asp-controller="Tenants" asp-action="Create"
+                           asp-route-bedId="@bed.Id"
+                           class="btn btn-primary btn-sm">Assign</a>
+                    }
+
+                    @if (isOwner)
+                    {
+                        <a asp-action="Edit"
+                           asp-route-id="@bed.Id"
+                           class="btn btn-warning btn-sm">Edit</a>
+
+                        @if (((HashSet<int>)ViewBag.DeletableIds).Contains(bed.Id))
+                        {
+                            <a asp-action="Delete" asp-route-id="@bed.Id"
+                               class="btn btn-danger btn-sm">Delete</a>
+                        }
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

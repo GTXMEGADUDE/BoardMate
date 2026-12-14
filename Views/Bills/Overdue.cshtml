@@ -1,0 +1,88 @@
+@model IEnumerable<BoardMate.Models.Bill>
+
+@{
+    ViewData["Title"] = "Overdue Accounts";
+    var tenants = (List<Tenant>)ViewBag.Tenants;
+    var bedNames = (Dictionary<int, string>)ViewBag.BedNames;
+}
+
+<div class="page-header">
+    <div>
+        <h1>Overdue Accounts</h1>
+        <p class="subtitle">
+            @Model.Count() account(s) &middot; ₱@Model.Sum(b => b.OverdueAmount).ToString("N2") past due
+        </p>
+    </div>
+    @if (Model.Any())
+    {
+        <form asp-action="SendAllReminders" method="post">
+            <button type="submit" class="btn btn-danger">
+                Send Reminders to All
+            </button>
+        </form>
+    }
+</div>
+
+<p class="text-muted small">
+    Reminders appear in the BoardMate account of the tenant and of the parent/guardian.
+    Tenants without accounts must be contacted using the numbers below.
+</p>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Tenant</th>
+            <th>Parent / Guardian</th>
+            <th>Latest Bill</th>
+            <th class="num">Days Overdue</th>
+            <th class="num">Past Due</th>
+            <th class="num">Total Balance</th>
+            <th>Last Reminder</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var bill in Model)
+        {
+            var tenant = tenants.FirstOrDefault(t => t.Id == bill.TenantId);
+            bool hasAccount = tenant?.UserId != null || tenant?.GuardianUserId != null;
+            <tr>
+                <td>
+                    <a asp-controller="Tenants" asp-action="Details" asp-route-id="@bill.TenantId" class="fw-semibold">@tenant?.FullName</a>
+                    <div class="small text-muted">@(tenant?.BedId != null ? bedNames.GetValueOrDefault(tenant.BedId.Value, "-") : tenant?.Status) &middot; @tenant?.ContactNumber</div>
+                </td>
+                <td>
+                    @tenant?.GuardianName
+                    <div class="small text-muted">@tenant?.GuardianContact</div>
+                </td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@bill.Id">@bill.BillNumber</a>
+                    <div class="small text-muted">@bill.PeriodName, due @bill.DueDate.ToString("MMM d")</div>
+                </td>
+                <td class="num">@bill.DaysOverdue</td>
+                <td class="num text-danger fw-semibold">₱@bill.OverdueAmount.ToString("N2")</td>
+                <td class="num">₱@bill.Balance.ToString("N2")</td>
+                <td class="small">
+                    @(bill.LastReminderSent?.ToString("MMM d, h:mm tt") ?? "Never")
+                    @if (!hasAccount)
+                    {
+                        <div class="text-warning">No accounts linked</div>
+                    }
+                </td>
+                <td class="text-nowrap">
+                    <form asp-action="SendReminder" asp-route-id="@bill.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-warning btn-sm">Send Reminder</button>
+                    </form>
+
+                    <a asp-controller="Payments" asp-action="Create"
+                       asp-route-tenantId="@bill.TenantId"
+                       class="btn btn-success btn-sm text-nowrap">Record Payment</a>
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="8" class="text-muted">No overdue accounts. Everyone is up to date.</td></tr>
+        }
+    </tbody>
+</table>

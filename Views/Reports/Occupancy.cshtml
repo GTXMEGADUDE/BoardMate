@@ -1,0 +1,97 @@
+@model List<BoardMate.ViewModels.OccupancyReportRow>
+
+@{
+    ViewData["Title"] = "Occupancy Report " + ViewBag.Year;
+    ViewData["Subtitle"] = "Bed spaces per room today and monthly occupancy rate";
+    var monthly = (List<MonthlyOccupancyRow>)ViewBag.Monthly;
+    int beds = Model.Sum(r => r.Beds);
+    int occupied = Model.Sum(r => r.Occupied);
+}
+
+<partial name="_ReportHeader" />
+
+<h2>Rooms Today</h2>
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Room</th>
+            <th class="num">Capacity</th>
+            <th class="num">Beds</th>
+            <th class="num">Occupied</th>
+            <th class="num">Reserved</th>
+            <th class="num">Available</th>
+            <th class="num">Occupancy Rate</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model)
+        {
+            <tr>
+                <td>@row.Room</td>
+                <td class="num">@row.Capacity</td>
+                <td class="num">@row.Beds</td>
+                <td class="num">@row.Occupied</td>
+                <td class="num">@row.Reserved</td>
+                <td class="num">@row.Available</td>
+                <td class="num">@row.OccupancyRate.ToString("0.0")%</td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr class="fw-bold">
+            <td>All rooms</td>
+            <td class="num">@Model.Sum(r => r.Capacity)</td>
+            <td class="num">@beds</td>
+            <td class="num">@occupied</td>
+            <td class="num">@Model.Sum(r => r.Reserved)</td>
+            <td class="num">@Model.Sum(r => r.Available)</td>
+            <td class="num">@(beds == 0 ? "0.0" : (100.0 * occupied / beds).ToString("0.0"))%</td>
+        </tr>
+    </tfoot>
+</table>
+
+<h2 class="mt-4">Monthly Occupancy</h2>
+<p class="small text-muted">Occupied bed-days divided by (number of beds &times; days in the month).</p>
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Month</th>
+            <th class="num">Occupied Bed-Days</th>
+            <th class="num">Available Bed-Days</th>
+            <th class="num">Occupancy Rate</th>
+            <th style="width:35%"></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in monthly)
+        {
+            <tr>
+                <td>@row.Period</td>
+                <td class="num">@row.OccupiedBedDays</td>
+                <td class="num">@row.AvailableBedDays</td>
+                <td class="num">@row.OccupancyRate.ToString("0.0")%</td>
+                <td>
+                    <div class="progress" role="progressbar" aria-label="@row.Period occupancy" aria-valuenow="@row.OccupancyRate" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar" style="width:@row.OccupancyRate.ToString(System.Globalization.CultureInfo.InvariantCulture)%;background:#0f766e"></div>
+                    </div>
+                </td>
+            </tr>
+        }
+        @if (monthly.Count == 0)
+        {
+            <tr><td colspan="5" class="text-muted">No months to show for this year.</td></tr>
+        }
+    </tbody>
+    @if (monthly.Count > 0)
+    {
+        <tfoot>
+            <tr class="fw-bold">
+                <td>Year to date</td>
+                <td class="num">@monthly.Sum(m => m.OccupiedBedDays)</td>
+                <td class="num">@monthly.Sum(m => m.AvailableBedDays)</td>
+                <td class="num">@(monthly.Sum(m => m.AvailableBedDays) == 0 ? "0.0" : (100.0 * monthly.Sum(m => m.OccupiedBedDays) / monthly.Sum(m => m.AvailableBedDays)).ToString("0.0"))%</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    }
+</table>

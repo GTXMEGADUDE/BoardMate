@@ -1,0 +1,57 @@
+@model BoardMate.ViewModels.TenantFormViewModel
+
+@{
+    ViewData["Title"] = "Add Tenant";
+}
+
+<h1>Add New Tenant</h1>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <h2 class="h6 text-uppercase text-muted mb-3">Bed Assignment</h2>
+            <div class="mb-3">
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="IsReservation" id="moveInNow" value="false" checked="@(!Model.IsReservation)" />
+                    <label class="form-check-label" for="moveInNow">Move in now</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="IsReservation" id="reserve" value="true" checked="@Model.IsReservation" />
+                    <label class="form-check-label" for="reserve">Reserve the bed (moves in later)</label>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8 form-group mb-3">
+                    <label asp-for="BedId" class="form-label">Available Bed</label>
+                    <select asp-for="BedId" asp-items="ViewBag.BedList" class="form-select">
+                        <option value="">- Select a bed -</option>
+                    </select>
+                    <span asp-validation-for="BedId" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 form-group mb-3">
+                    <label asp-for="MoveInDate" class="form-label">Move-in Date</label>
+                    <input asp-for="MoveInDate" class="form-control" />
+                    <span asp-validation-for="MoveInDate" class="text-danger"></span>
+                </div>
+            </div>
+
+            <partial name="_TenantFields" model="Model" />
+
+            <button type="submit" class="btn btn-primary">
+                Save Tenant
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,60 @@
+@model List<BoardMate.Models.Payment>
+
+@{
+    ViewData["Title"] = "Collections Report";
+    ViewData["Subtitle"] = "Payments received in " + ViewBag.Period;
+    var tenants = (List<Tenant>)ViewBag.Tenants;
+}
+
+<partial name="_ReportHeader" />
+
+<div class="row g-3 mb-4">
+    @foreach (var group in Model.GroupBy(p => p.Method).OrderByDescending(g => g.Sum(p => p.Amount)))
+    {
+        <div class="col-sm-6 col-lg-3">
+            <div class="card stat-card"><div class="card-body">
+                <div class="stat-label">@group.Key</div>
+                <div class="stat-value">₱@group.Sum(p => p.Amount).ToString("N2")</div>
+                <div class="stat-note">@group.Count() payment(s)</div>
+            </div></div>
+        </div>
+    }
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Receipt No.</th>
+            <th>Tenant</th>
+            <th>Payment For</th>
+            <th>Method</th>
+            <th>Reference No.</th>
+            <th class="num">Amount</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var payment in Model)
+        {
+            <tr>
+                <td>@payment.PaymentDate.ToString("MMM d, yyyy")</td>
+                <td>@payment.ReceiptNumber</td>
+                <td>@tenants.FirstOrDefault(t => t.Id == payment.TenantId)?.FullName</td>
+                <td>@payment.PaymentFor</td>
+                <td>@payment.Method</td>
+                <td>@payment.ReferenceNumber</td>
+                <td class="num">₱@payment.Amount.ToString("N2")</td>
+            </tr>
+        }
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="7" class="text-muted">No payments in this period.</td></tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr class="fw-bold">
+            <td colspan="6">Total collected (@Model.Count payments)</td>
+            <td class="num">₱@Model.Sum(p => p.Amount).ToString("N2")</td>
+        </tr>
+    </tfoot>
+</table>

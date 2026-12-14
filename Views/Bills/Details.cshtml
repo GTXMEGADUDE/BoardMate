@@ -1,0 +1,151 @@
+@model BoardMate.Models.Bill
+
+@{
+    ViewData["Title"] = "Bill " + Model.BillNumber;
+    var tenant = (Tenant?)ViewBag.Tenant;
+    var payments = (List<Payment>)ViewBag.Payments;
+    var setting = (Setting)ViewBag.Setting;
+    string bedName = ViewBag.BedName;
+    bool isStaff = User.IsStaff();
+    var lines = (Model.Breakdown ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+}
+
+<div class="page-header no-print">
+    <h1>Bill Details</h1>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print / Save as PDF</button>
+        @if (isStaff)
+        {
+            @if (!Model.IsCarriedOver && Model.Balance > 0)
+            {
+                <a asp-controller="Payments" asp-action="Create" asp-route-tenantId="@Model.TenantId" class="btn btn-success">Record Payment</a>
+            }
+            @if (!Model.IsCarriedOver)
+            {
+                <a asp-controller="Bills" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+                <a asp-controller="Bills" asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete</a>
+            }
+            <a asp-controller="Bills" asp-action="Index" class="btn btn-secondary">Back to Bills</a>
+        }
+        else
+        {
+            <a asp-controller="Portal" asp-action="Bills" class="btn btn-secondary">Back to Bills</a>
+        }
+    </div>
+</div>
+
+<div class="receipt" style="max-width:820px">
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+        <div>
+            <div class="fw-bold fs-5">@setting.BoardingHouseName</div>
+            <div class="small text-muted">@setting.Address &middot; @setting.ContactNumber</div>
+        </div>
+        <div class="text-end">
+            <div class="receipt-title">@(Model.IsFinalBill ? "Final Bill" : "Statement of Account")</div>
+            <div class="fw-semibold">@Model.BillNumber</div>
+            <partial name="_BillStatus" model="Model.Status" />
+        </div>
+    </div>
+    <hr />
+
+    <div class="row small mb-3">
+        <div class="col-sm-6">
+            <div class="text-muted">Billed to</div>
+            <div class="fw-semibold">@tenant?.FullName</div>
+            <div>@bedName</div>
+            @if (!string.IsNullOrEmpty(tenant?.GuardianName))
+            {
+                <div class="text-muted">Parent/Guardian: @tenant.GuardianName</div>
+            }
+        </div>
+        <div class="col-sm-6 text-sm-end">
+            <div><span class="text-muted">Billing period:</span> @Model.PeriodName</div>
+            <div><span class="text-muted">Days stayed:</span> @Model.DaysStayed of @Model.DaysInMonth</div>
+            <div><span class="text-muted">Date issued:</span> @Model.DateGenerated.ToString("MMM d, yyyy")</div>
+            <div class="fw-semibold"><span class="text-muted fw-normal">Due date:</span> @Model.DueDate.ToString("MMMM d, yyyy")</div>
+        </div>
+    </div>
+
+    <table class="table table-sm">
+        <tbody>
+            <tr><td>Room rent</td><td class="num">₱@Model.RentAmount.ToString("N2")</td></tr>
+            <tr><td>Electricity share @(Model.ElectricUsage > 0 ? "(" + Model.ElectricUsage.ToString("N1") + " kWh)" : "")</td><td class="num">₱@Model.ElectricShare.ToString("N2")</td></tr>
+            <tr><td>Water share @(Model.WaterUsage > 0 ? "(" + Model.WaterUsage.ToString("N2") + " cu. m.)" : "")</td><td class="num">₱@Model.WaterShare.ToString("N2")</td></tr>
+            @if (Model.ApplianceFee > 0)
+            {
+                <tr><td>Appliance fee</td><td class="num">₱@Model.ApplianceFee.ToString("N2")</td></tr>
+            }
+            @if (Model.OtherCharges > 0)
+            {
+                <tr><td>Other charges: @Model.OtherChargesDescription</td><td class="num">₱@Model.OtherCharges.ToString("N2")</td></tr>
+            }
+            @if (Model.LateFee > 0)
+            {
+                <tr><td>Late fee</td><td class="num">₱@Model.LateFee.ToString("N2")</td></tr>
+            }
+            <tr class="fw-semibold"><td>Charges this month</td><td class="num">₱@Model.CurrentCharges.ToString("N2")</td></tr>
+            <tr><td>Unpaid balance from last bill</td><td class="num">₱@Model.PreviousBalance.ToString("N2")</td></tr>
+            <tr class="fw-bold fs-6"><td>Total amount due</td><td class="num">₱@Model.TotalAmount.ToString("N2")</td></tr>
+            <tr><td>Less: payments</td><td class="num">(₱@Model.AmountPaid.ToString("N2"))</td></tr>
+            <tr class="fw-bold fs-6">
+                <td>Balance</td>
+                <td class="num @(Model.Balance > 0 && !Model.IsCarriedOver ? "text-danger" : "")">₱@Model.Balance.ToString("N2")</td>
+            </tr>
+        </tbody>
+    </table>
+
+    @if (Model.IsCarriedOver)
+    {
+        <div class="alert alert-secondary small">
+            The unpaid balance of this bill was carried over to the next bill. Pay the newest bill instead.
+        </div>
+    }
+    else if (Model.OverdueAmount > 0)
+    {
+        <div class="alert alert-danger small">
+            ₱@Model.OverdueAmount.ToString("N2") of this bill is past due. Please pay as soon as possible.
+        </div>
+    }
+
+    <h3 class="mt-4">How this bill was computed</h3>
+    <ul class="breakdown mb-4">
+        @foreach (var line in lines)
+        {
+            <li>@line</li>
+        }
+    </ul>
+
+    <h3>Payments on this bill</h3>
+    <table class="table table-sm mb-0">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Receipt No.</th>
+                <th>Method</th>
+                <th class="num">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var payment in payments)
+            {
+                <tr>
+                    <td>@payment.PaymentDate.ToString("MMM d, yyyy")</td>
+                    <td>
+                        <a asp-controller="@(isStaff ? "Payments" : "Portal")" asp-action="Receipt" asp-route-id="@payment.Id">@payment.ReceiptNumber</a>
+                    </td>
+                    <td>@payment.Method @(string.IsNullOrEmpty(payment.ReferenceNumber) ? "" : "· " + payment.ReferenceNumber)</td>
+                    <td class="num">₱@payment.Amount.ToString("N2")</td>
+                </tr>
+            }
+            @if (payments.Count == 0)
+            {
+                <tr><td colspan="4" class="text-muted">No payments yet.</td></tr>
+            }
+        </tbody>
+    </table>
+
+    <p class="small text-muted mt-4 mb-0">
+        Pay in cash to the caretaker or through GCash/Maya and show the reference number.
+        A late fee of ₱@setting.LateFee.ToString("N2") is added when a balance is not paid by the due date.
+    </p>
+</div>

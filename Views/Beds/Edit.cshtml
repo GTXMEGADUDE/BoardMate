@@ -1,0 +1,37 @@
+@model BoardMate.ViewModels.BedFormViewModel
+
+@{
+    ViewData["Title"] = "Edit Bed";
+}
+
+<h1>Edit Bed</h1>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <partial name="_BedFields" model="Model" />
+
+            <p class="text-muted small">
+                Status: <partial name="_BedStatus" model="Model.Status" />
+                (changes automatically on move-in, reservation, transfer and move-out)
+            </p>
+
+            <button type="submit" class="btn btn-primary">
+                Save Changes
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

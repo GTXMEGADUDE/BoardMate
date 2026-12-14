@@ -1,0 +1,250 @@
+@model BoardMate.Models.Tenant
+
+@{
+    ViewData["Title"] = Model.FullName;
+    var history = (List<BedAssignment>)ViewBag.History;
+    var bills = (List<Bill>)ViewBag.Bills;
+    var payments = (List<Payment>)ViewBag.Payments;
+    decimal balance = ViewBag.Balance;
+    var tenantUser = (User?)ViewBag.TenantUser;
+    var guardianUser = (User?)ViewBag.GuardianUser;
+    var bedNames = (Dictionary<int, string>)ViewBag.BedNames;
+    var openBill = bills.FirstOrDefault(b => !b.IsCarriedOver);
+}
+
+<div class="page-header">
+    <div>
+        <h1>@Model.FullName <partial name="_TenantStatus" model="Model.Status" /></h1>
+        <p class="subtitle">
+            @Model.TenantType &middot; @Model.School &middot;
+            @(Model.BedId != null ? bedNames.GetValueOrDefault(Model.BedId.Value, "-") : "No bed")
+            @if (Model.IsArchived) { <span class="badge text-bg-dark ms-1">Archived</span> }
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.Status == TenantStatus.Active)
+        {
+            <a asp-controller="Payments" asp-action="Create" asp-route-tenantId="@Model.Id" class="btn btn-success">Record Payment</a>
+            <a asp-action="Transfer" asp-route-id="@Model.Id" class="btn btn-outline-primary">Transfer Room</a>
+            <a asp-action="MoveOut" asp-route-id="@Model.Id" class="btn btn-outline-danger">Move Out</a>
+        }
+        @if (Model.Status == TenantStatus.Reserved)
+        {
+            <a asp-action="CheckIn" asp-route-id="@Model.Id" class="btn btn-primary">Check In</a>
+            <a asp-controller="Payments" asp-action="Create" asp-route-tenantId="@Model.Id" asp-route-paymentFor="Deposit" class="btn btn-outline-success">Record Deposit</a>
+            <form asp-action="CancelReservation" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Cancel this reservation and free the bed?');">
+                <button type="submit" class="btn btn-outline-danger">Cancel Reservation</button>
+            </form>
+        }
+        @if (Model.Status == TenantStatus.MovedOut)
+        {
+            <a asp-action="Settlement" asp-route-id="@Model.Id" class="btn btn-outline-primary">Final Bill &amp; Settlement</a>
+        }
+        <a asp-action="Ledger" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Ledger</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-header">Account Summary</div>
+            <div class="card-body">
+                <div class="stat-label">Outstanding Balance</div>
+                <div class="stat-value @(balance > 0 ? "text-danger" : "text-success")">₱@balance.ToString("N2")</div>
+                @if (openBill != null && openBill.OverdueAmount > 0)
+                {
+                    <div class="text-danger small">₱@openBill.OverdueAmount.ToString("N2") is past due</div>
+                }
+                <hr />
+                <dl class="row mb-0 small">
+                    <dt class="col-7">Required Deposit</dt>
+                    <dd class="col-5 text-end">₱@Model.DepositRequired.ToString("N2")</dd>
+                    <dt class="col-7">Deposit Paid</dt>
+                    <dd class="col-5 text-end">₱@Model.DepositPaid.ToString("N2")</dd>
+                    @if (Model.Status == TenantStatus.MovedOut)
+                    {
+                        <dt class="col-7">Deposit Applied</dt>
+                        <dd class="col-5 text-end">₱@Model.DepositApplied.ToString("N2")</dd>
+                        <dt class="col-7">Deposit Refund</dt>
+                        <dd class="col-5 text-end">₱@Model.DepositRefund.ToString("N2")</dd>
+                    }
+                    <dt class="col-7">Appliance Fee</dt>
+                    <dd class="col-5 text-end">₱@Model.ApplianceFee.ToString("N2")/mo</dd>
+                </dl>
+                @if (Model.DepositPaid < Model.DepositRequired && Model.Status != TenantStatus.MovedOut)
+                {
+                    <a asp-controller="Payments" asp-action="Create" asp-route-tenantId="@Model.Id" asp-route-paymentFor="Deposit" class="btn btn-sm btn-outline-success mt-3">Record Deposit Payment</a>
+                }
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">Profile</div>
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-sm-5">Sex</dt>
+                    <dd class="col-sm-7">@Model.Sex</dd>
+                    <dt class="col-sm-5">Contact</dt>
+                    <dd class="col-sm-7">@Model.ContactNumber</dd>
+                    <dt class="col-sm-5">Email</dt>
+                    <dd class="col-sm-7">@Model.Email</dd>
+                    <dt class="col-sm-5">Home Address</dt>
+                    <dd class="col-sm-7">@Model.HomeAddress</dd>
+                    <dt class="col-sm-5">School / Work</dt>
+                    <dd class="col-sm-7">@Model.School</dd>
+                    <dt class="col-sm-5">Course / Job</dt>
+                    <dd class="col-sm-7">@Model.Course</dd>
+                    <dt class="col-sm-5">Move-in</dt>
+                    <dd class="col-sm-7">@Model.MoveInDate.ToString("MMMM d, yyyy")</dd>
+                    @if (Model.MoveOutDate != null)
+                    {
+                        <dt class="col-sm-5">Move-out</dt>
+                        <dd class="col-sm-7">@Model.MoveOutDate.Value.ToString("MMMM d, yyyy")</dd>
+                    }
+                    <dt class="col-sm-5">Appliances</dt>
+                    <dd class="col-sm-7">@Model.ApplianceNotes</dd>
+                    <dt class="col-sm-5">Notes</dt>
+                    <dd class="col-sm-7">@Model.Notes</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">Parent / Guardian</div>
+            <div class="card-body">
+                <dl class="row mb-0 small">
+                    <dt class="col-sm-5">Name</dt>
+                    <dd class="col-sm-7">@Model.GuardianName</dd>
+                    <dt class="col-sm-5">Relationship</dt>
+                    <dd class="col-sm-7">@Model.GuardianRelationship</dd>
+                    <dt class="col-sm-5">Contact</dt>
+                    <dd class="col-sm-7">@Model.GuardianContact</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Login Accounts</div>
+            <div class="card-body small">
+                <div>Tenant: @(tenantUser != null ? tenantUser.Username : "not linked")</div>
+                <div>Parent/Guardian: @(guardianUser != null ? guardianUser.Username + " (" + guardianUser.FullName + ")" : "not linked")</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Bills</span>
+                <a asp-action="Ledger" asp-route-id="@Model.Id" class="small fw-normal">View ledger</a>
+            </div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Bill</th>
+                        <th>Period</th>
+                        <th class="num">Total</th>
+                        <th class="num">Paid</th>
+                        <th class="num">Balance</th>
+                        <th>Due</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var bill in bills)
+                    {
+                        <tr>
+                            <td><a asp-controller="Bills" asp-action="Details" asp-route-id="@bill.Id">@bill.BillNumber</a></td>
+                            <td>@bill.PeriodName @(bill.IsFinalBill ? "(final)" : "")</td>
+                            <td class="num">₱@bill.TotalAmount.ToString("N2")</td>
+                            <td class="num">₱@bill.AmountPaid.ToString("N2")</td>
+                            <td class="num">₱@bill.Balance.ToString("N2")</td>
+                            <td>@bill.DueDate.ToString("MMM d")</td>
+                            <td><partial name="_BillStatus" model="bill.Status" /></td>
+                        </tr>
+                    }
+                    @if (bills.Count == 0)
+                    {
+                        <tr><td colspan="7" class="text-muted">No bills yet.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">Payments</div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Receipt</th>
+                        <th>Date</th>
+                        <th>For</th>
+                        <th>Method</th>
+                        <th class="num">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var payment in payments)
+                    {
+                        <tr>
+                            <td><a asp-controller="Payments" asp-action="Receipt" asp-route-id="@payment.Id">@payment.ReceiptNumber</a></td>
+                            <td>@payment.PaymentDate.ToString("MMM d, yyyy")</td>
+                            <td>@payment.PaymentFor</td>
+                            <td>@payment.Method @(string.IsNullOrEmpty(payment.ReferenceNumber) ? "" : "· " + payment.ReferenceNumber)</td>
+                            <td class="num">₱@payment.Amount.ToString("N2")</td>
+                        </tr>
+                    }
+                    @if (payments.Count == 0)
+                    {
+                        <tr><td colspan="5" class="text-muted">No payments yet.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">Room &amp; Bed History</div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Bed</th>
+                        <th>From</th>
+                        <th>Until</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var stay in history)
+                    {
+                        <tr>
+                            <td>@bedNames.GetValueOrDefault(stay.BedId, "-")</td>
+                            <td>@stay.StartDate.ToString("MMM d, yyyy")</td>
+                            <td>@(stay.EndDate?.ToString("MMM d, yyyy") ?? "Present")</td>
+                            <td>@stay.Remarks</td>
+                        </tr>
+                    }
+                    @if (history.Count == 0)
+                    {
+                        <tr><td colspan="4" class="text-muted">Not yet moved in.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            @if (Model.Status == TenantStatus.MovedOut || Model.Status == TenantStatus.Cancelled)
+            {
+                <form asp-action="Archive" asp-route-id="@Model.Id" method="post">
+                    <input type="hidden" name="archive" value="@((!Model.IsArchived).ToString().ToLower())" />
+                    <button type="submit" class="btn btn-outline-secondary">@(Model.IsArchived ? "Restore from Archive" : "Archive Record")</button>
+                </form>
+            }
+            @if (User.IsInRole(Roles.Owner))
+            {
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Delete Record</a>
+            }
+            <a asp-action="Index" class="btn btn-secondary">Back to Tenants</a>
+        </div>
+    </div>
+</div>

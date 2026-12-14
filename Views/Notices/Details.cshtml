@@ -1,0 +1,27 @@
+@model BoardMate.Models.Notice
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<span class="badge text-bg-light border mb-2">@Model.Category</span>
+<h1>@Model.Title</h1>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <p style="white-space:pre-line" class="mb-0">@Model.Message</p>
+    </div>
+</div>
+
+<p class="small text-muted">Posted @Model.DatePosted.ToString("MMMM d, yyyy h:mm tt") by @(((Dictionary<int, string>)ViewBag.UserNames).GetValueOrDefault(Model.PostedByUserId ?? 0, "-"))</p>
+
+@if (User.IsStaff())
+{
+    <a asp-action="Edit"
+       asp-route-id="@Model.Id"
+       class="btn btn-warning">Edit</a>
+}
+
+<a asp-action="Index" class="btn btn-secondary">
+    Back to Notices
+</a>

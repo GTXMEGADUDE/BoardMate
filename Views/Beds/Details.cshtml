@@ -1,0 +1,84 @@
+@model BoardMate.Models.Bed
+
+@{
+    ViewData["Title"] = "Bed Details";
+    var room = (Room?)ViewBag.Room;
+    var tenant = (Tenant?)ViewBag.Tenant;
+    var history = (List<BedAssignment>)ViewBag.History;
+    var tenants = (List<Tenant>)ViewBag.Tenants;
+}
+
+<h1>Bed Details</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Room</dt>
+    <dd class="col-sm-9"><a asp-controller="Rooms" asp-action="Details" asp-route-id="@room?.Id">Room @room?.RoomNumber</a></dd>
+
+    <dt class="col-sm-3">Bed Label</dt>
+    <dd class="col-sm-9">@Model.BedLabel</dd>
+
+    <dt class="col-sm-3">Bed Type</dt>
+    <dd class="col-sm-9">@Model.BedType</dd>
+
+    <dt class="col-sm-3">Monthly Rate</dt>
+    <dd class="col-sm-9">₱@Model.MonthlyRate.ToString("N2")</dd>
+
+    <dt class="col-sm-3">Status</dt>
+    <dd class="col-sm-9"><partial name="_BedStatus" model="Model.Status" /></dd>
+
+    <dt class="col-sm-3">Current Tenant</dt>
+    <dd class="col-sm-9">
+        @if (tenant != null)
+        {
+            <a asp-controller="Tenants" asp-action="Details" asp-route-id="@tenant.Id">@tenant.FullName</a>
+            <span class="text-muted">(@tenant.Status)</span>
+        }
+        else
+        {
+            <span class="text-muted">None</span>
+        }
+    </dd>
+</dl>
+
+<h2 class="mt-4">Stay History</h2>
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Tenant</th>
+            <th>From</th>
+            <th>Until</th>
+            <th>Remarks</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var stay in history)
+        {
+            <tr>
+                <td>@tenants.FirstOrDefault(t => t.Id == stay.TenantId)?.FullName</td>
+                <td>@stay.StartDate.ToString("MMM d, yyyy")</td>
+                <td>@(stay.EndDate?.ToString("MMM d, yyyy") ?? "Present")</td>
+                <td>@stay.Remarks</td>
+            </tr>
+        }
+        @if (history.Count == 0)
+        {
+            <tr><td colspan="4" class="text-muted">No one has stayed in this bed yet.</td></tr>
+        }
+    </tbody>
+</table>
+
+@if (User.IsInRole(Roles.Owner))
+{
+    <a asp-action="Edit"
+       asp-route-id="@Model.Id"
+       class="btn btn-warning">Edit</a>
+}
+
+@if (Model.Status == BedStatus.Available)
+{
+    <a asp-controller="Tenants" asp-action="Create" asp-route-bedId="@Model.Id" class="btn btn-primary">Assign Tenant</a>
+}
+
+<a asp-action="Index" class="btn btn-secondary">
+    Back to Beds
+</a>

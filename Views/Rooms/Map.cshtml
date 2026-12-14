@@ -1,0 +1,81 @@
+@model List<BoardMate.ViewModels.RoomMapItem>
+
+@{
+    ViewData["Title"] = "Room Map";
+    var allBeds = Model.SelectMany(r => r.Beds).ToList();
+}
+
+<div class="page-header">
+    <div>
+        <h1>Room Map</h1>
+        <p class="subtitle">
+            @allBeds.Count(b => b.Bed.Status == BedStatus.Available) available,
+            @allBeds.Count(b => b.Bed.Status == BedStatus.Reserved) reserved,
+            @allBeds.Count(b => b.Bed.Status == BedStatus.Occupied) occupied
+            out of @allBeds.Count bed spaces
+        </p>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+        <span class="bed-chip bed-Available">Available</span>
+        <span class="bed-chip bed-Reserved">Reserved</span>
+        <span class="bed-chip bed-Occupied">Occupied</span>
+        <button type="button" class="btn btn-outline-secondary btn-sm ms-2" onclick="window.print()">Print</button>
+    </div>
+</div>
+
+<div class="row g-4">
+    @foreach (var item in Model)
+    {
+        int occupied = item.Beds.Count(b => b.Bed.Status == BedStatus.Occupied);
+        <div class="col-md-6 col-xl-4">
+            <div class="card room-card h-100">
+                <div class="card-header">
+                    <a asp-action="Details" asp-route-id="@item.Room.Id">Room @item.Room.RoomNumber</a>
+                    <span class="small text-muted fw-normal">@item.Room.Gender &middot; @occupied/@item.Room.Capacity occupied</span>
+                </div>
+                <div class="card-body">
+                    @if (item.Plan != null)
+                    {
+                        <div class="roomplan-view mb-3"
+                             data-width="@item.Plan.WidthCm"
+                             data-length="@item.Plan.LengthCm"
+                             data-shapes="@item.Plan.ShapesJson"
+                             data-beds="@item.BedInfoJson"
+                             data-show-occupants="true"
+                             data-legend="false"
+                             data-title="Plan of Room @item.Room.RoomNumber"></div>
+                    }
+
+                    <div class="row g-2">
+                        @foreach (var bed in item.Beds)
+                        {
+                            <div class="col-6">
+                                <div class="bed-tile bed-@bed.Bed.Status">
+                                    <div class="d-flex justify-content-between">
+                                        <span class="bed-name">@bed.Bed.BedLabel</span>
+                                        <span class="small">₱@bed.Bed.MonthlyRate.ToString("N0")</span>
+                                    </div>
+                                    <div class="small">@bed.Bed.BedType</div>
+                                    @if (bed.Tenant != null)
+                                    {
+                                        <a asp-controller="Tenants" asp-action="Details" asp-route-id="@bed.Tenant.Id" class="small fw-semibold">
+                                            @bed.Tenant.FullName @(bed.Tenant.Status == TenantStatus.Reserved ? "(reserved)" : "")
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="Tenants" asp-action="Create" asp-route-bedId="@bed.Bed.Id" class="small fw-semibold no-print">+ Assign tenant</a>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        @if (item.Beds.Count == 0)
+                        {
+                            <div class="col-12 text-muted small">No beds recorded for this room.</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

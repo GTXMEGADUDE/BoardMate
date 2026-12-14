@@ -1,0 +1,195 @@
+@model BoardMate.Models.Room
+
+@{
+    ViewData["Title"] = "Room " + Model.RoomNumber;
+    var item = (RoomMapItem)ViewBag.Item;
+    var readings = (List<MeterReading>)ViewBag.Readings;
+    bool isOwner = User.IsInRole(Roles.Owner);
+}
+
+<div class="page-header">
+    <div>
+        <h1>Room @Model.RoomNumber</h1>
+        <p class="subtitle">@Model.Floor &middot; @Model.RoomType &middot; For @Model.Gender</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (isOwner)
+        {
+            <a asp-controller="RoomPlans" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                @(item.Plan == null ? "Draw Room Plan" : "Edit Room Plan")
+            </a>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit Room</a>
+        }
+        <a asp-action="Index" class="btn btn-secondary">Back to Rooms</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-header">Room Information</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Room Number</dt>
+                    <dd class="col-sm-7">@Model.RoomNumber</dd>
+
+                    <dt class="col-sm-5">Floor</dt>
+                    <dd class="col-sm-7">@Model.Floor</dd>
+
+                    <dt class="col-sm-5">Room Type</dt>
+                    <dd class="col-sm-7">@Model.RoomType</dd>
+
+                    <dt class="col-sm-5">For</dt>
+                    <dd class="col-sm-7">@Model.Gender</dd>
+
+                    <dt class="col-sm-5">Capacity</dt>
+                    <dd class="col-sm-7">@Model.Capacity persons (@item.Beds.Count beds recorded)</dd>
+
+                    <dt class="col-sm-5">Rate per Bed</dt>
+                    <dd class="col-sm-7">₱@Model.MonthlyRate.ToString("N2") / month</dd>
+
+                    <dt class="col-sm-5">Inclusions</dt>
+                    <dd class="col-sm-7">@Model.Inclusions</dd>
+
+                    <dt class="col-sm-5">Description</dt>
+                    <dd class="col-sm-7">@Model.Description</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Bed Spaces</span>
+                @if (isOwner && item.Beds.Count < Model.Capacity)
+                {
+                    <a asp-controller="Beds" asp-action="Create" asp-route-roomId="@Model.Id" class="btn btn-sm btn-primary">Add Bed</a>
+                }
+            </div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Bed</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Tenant</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var bed in item.Beds)
+                    {
+                        <tr>
+                            <td><a asp-controller="Beds" asp-action="Details" asp-route-id="@bed.Bed.Id">@bed.Bed.BedLabel</a></td>
+                            <td class="small">@bed.Bed.BedType</td>
+                            <td><partial name="_BedStatus" model="bed.Bed.Status" /></td>
+                            <td>
+                                @if (bed.Tenant != null)
+                                {
+                                    <a asp-controller="Tenants" asp-action="Details" asp-route-id="@bed.Tenant.Id">@bed.Tenant.FullName</a>
+                                }
+                            </td>
+                            <td class="text-end">
+                                @if (bed.Bed.Status == BedStatus.Available)
+                                {
+                                    <a asp-controller="Tenants" asp-action="Create" asp-route-bedId="@bed.Bed.Id" class="btn btn-sm btn-outline-primary py-0">Assign</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (item.Beds.Count == 0)
+                    {
+                        <tr><td colspan="5" class="text-muted">No beds yet.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Recent Meter Readings</span>
+                <a asp-controller="MeterReadings" asp-action="Create" asp-route-roomId="@Model.Id" class="btn btn-sm btn-outline-primary">Add Reading</a>
+            </div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th class="num">kWh</th>
+                        <th class="num">cu. m.</th>
+                        <th class="num">Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var reading in readings)
+                    {
+                        <tr>
+                            <td><a asp-controller="MeterReadings" asp-action="Details" asp-route-id="@reading.Id">@reading.PeriodName</a></td>
+                            <td class="num">@reading.ElectricConsumption.ToString("N0")</td>
+                            <td class="num">@reading.WaterConsumption.ToString("N0")</td>
+                            <td class="num">₱@reading.TotalCost.ToString("N2")</td>
+                        </tr>
+                    }
+                    @if (readings.Count == 0)
+                    {
+                        <tr><td colspan="4" class="text-muted">No readings yet.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Room Plan</span>
+                @if (item.Plan != null)
+                {
+                    <span class="small text-muted fw-normal">
+                        @((item.Plan.WidthCm / 100.0).ToString("0.00")) m &times; @((item.Plan.LengthCm / 100.0).ToString("0.00")) m
+                        &middot; updated @((item.Plan.UpdatedAt ?? item.Plan.CreatedAt).ToLocalTime().ToString("MMM d, yyyy")) by @ViewBag.PlanUpdatedBy
+                    </span>
+                }
+            </div>
+            <div class="card-body">
+                @if (item.Plan != null)
+                {
+                    <div class="roomplan-view"
+                         data-width="@item.Plan.WidthCm"
+                         data-length="@item.Plan.LengthCm"
+                         data-shapes="@item.Plan.ShapesJson"
+                         data-beds="@item.BedInfoJson"
+                         data-show-occupants="true"
+                         data-title="Plan of Room @Model.RoomNumber"></div>
+
+                    @if (isOwner)
+                    {
+                        <div class="d-flex gap-2 mt-3 no-print">
+                            <a asp-controller="RoomPlans" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">Edit Room Plan</a>
+                            @if (item.Beds.All(b => b.Bed.Status == BedStatus.Available))
+                            {
+                            <form asp-controller="RoomPlans" asp-action="Delete" asp-route-id="@Model.Id" method="post"
+                                  onsubmit="return confirm('Remove the drawing of this room?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Remove Plan</button>
+                            </form>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="plan-empty">
+                        <p class="mb-2">No room plan has been drawn yet.</p>
+                        @if (isOwner)
+                        {
+                            <p class="small">Draw the walls, door and windows, then place the beds, niches, cabinets and other furniture.</p>
+                            <a asp-controller="RoomPlans" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Draw Room Plan</a>
+                        }
+                        else
+                        {
+                            <p class="small mb-0">The owner can draw it from the Rooms page.</p>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

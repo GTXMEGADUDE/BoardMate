@@ -1,0 +1,91 @@
+@model IEnumerable<BoardMate.Models.Room>
+
+@{
+    ViewData["Title"] = "Rooms";
+    var beds = (List<Bed>)ViewBag.Beds;
+    var planRoomIds = (List<int>)ViewBag.PlanRoomIds;
+    bool isOwner = User.IsInRole(Roles.Owner);
+}
+
+<div class="page-header">
+    <div>
+        <h1>Rooms</h1>
+        <p class="subtitle">Rooms, capacity, monthly rates, inclusions and room plans</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Map" class="btn btn-outline-secondary">Room Map</a>
+        @if (isOwner)
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                Add New Room
+            </a>
+        }
+    </div>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Room</th>
+            <th>Floor</th>
+            <th>Type</th>
+            <th>For</th>
+            <th>Occupied / Beds / Capacity</th>
+            <th class="num">Rate per Bed</th>
+            <th>Inclusions</th>
+            <th>Room Plan</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var room in Model)
+        {
+            var roomBeds = beds.Where(b => b.RoomId == room.Id).ToList();
+            <tr>
+                <td class="fw-semibold">@room.RoomNumber</td>
+                <td>@room.Floor</td>
+                <td>@room.RoomType</td>
+                <td>@room.Gender</td>
+                <td>
+                    @roomBeds.Count(b => b.Status == BedStatus.Occupied) / @roomBeds.Count / @room.Capacity
+                    @if (roomBeds.Any(b => b.Status == BedStatus.Available))
+                    {
+                        <span class="bed-chip bed-Available ms-1">@roomBeds.Count(b => b.Status == BedStatus.Available) free</span>
+                    }
+                </td>
+                <td class="num">₱@room.MonthlyRate.ToString("N2")</td>
+                <td>@room.Inclusions</td>
+                <td>
+                    @if (planRoomIds.Contains(room.Id))
+                    {
+                        <span class="text-success">&#10003; Drawn</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted">None</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Details"
+                       asp-route-id="@room.Id"
+                       class="btn btn-info btn-sm">Details</a>
+
+                    @if (isOwner)
+                    {
+                        <a asp-controller="RoomPlans" asp-action="Edit"
+                           asp-route-id="@room.Id"
+                           class="btn btn-primary btn-sm">Draw Plan</a>
+
+                        <a asp-action="Edit"
+                           asp-route-id="@room.Id"
+                           class="btn btn-warning btn-sm">Edit</a>
+
+                        <a asp-action="Delete"
+                           asp-route-id="@room.Id"
+                           class="btn btn-danger btn-sm">Delete</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

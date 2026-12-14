@@ -1,0 +1,99 @@
+@model BoardMate.Models.MeterReading
+
+@{
+    ViewData["Title"] = "Meter Reading Details";
+    var room = (Room?)ViewBag.Room;
+    int occupantDays = ViewBag.OccupantDays;
+    var shares = (List<ReadingShareRow>)ViewBag.Shares;
+}
+
+<h1>Meter Reading: Room @room?.RoomNumber, @Model.PeriodName</h1>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <dl class="row">
+            <dt class="col-sm-6">Reading Date</dt>
+            <dd class="col-sm-6">@Model.ReadingDate.ToString("MMM d, yyyy")</dd>
+
+            <dt class="col-sm-6">Electric</dt>
+            <dd class="col-sm-6">@Model.ElectricPrevious.ToString("N0") &rarr; @Model.ElectricCurrent.ToString("N0") kWh</dd>
+
+            <dt class="col-sm-6">Electric Consumption</dt>
+            <dd class="col-sm-6">@Model.ElectricConsumption.ToString("N0") kWh &times; ₱@Model.ElectricRate.ToString("N2") = <strong>₱@Model.ElectricCost.ToString("N2")</strong></dd>
+
+            <dt class="col-sm-6">Water</dt>
+            <dd class="col-sm-6">@Model.WaterPrevious.ToString("N0") &rarr; @Model.WaterCurrent.ToString("N0") cu. m.</dd>
+
+            <dt class="col-sm-6">Water Consumption</dt>
+            <dd class="col-sm-6">@Model.WaterConsumption.ToString("N0") cu. m. &times; ₱@Model.WaterRate.ToString("N2") = <strong>₱@Model.WaterCost.ToString("N2")</strong></dd>
+
+            <dt class="col-sm-6">Total Cost</dt>
+            <dd class="col-sm-6 fw-bold">₱@Model.TotalCost.ToString("N2")</dd>
+
+            <dt class="col-sm-6">Recorded By</dt>
+            <dd class="col-sm-6">@ViewBag.RecordedBy</dd>
+        </dl>
+        @if (room != null && (room.WaterIncluded || room.ElectricityIncluded))
+        {
+            <div class="alert alert-info small">
+                @(room.ElectricityIncluded ? "Electricity" : "")@(room.ElectricityIncluded && room.WaterIncluded ? " and " : "")@(room.WaterIncluded ? "Water" : "")
+                is included in the rent of this room, so it is not billed to the tenants.
+            </div>
+        }
+    </div>
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">How the cost is shared (by days stayed)</div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Occupant</th>
+                        <th class="num">Days</th>
+                        <th class="num">Share</th>
+                        <th class="num">Electric</th>
+                        <th class="num">Water</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in shares)
+                    {
+                        <tr>
+                            <td>
+                                @row.TenantName
+                                @if (!string.IsNullOrEmpty(row.Note))
+                                {
+                                    <div class="small text-muted">@row.Note</div>
+                                }
+                            </td>
+                            <td class="num">@row.Days</td>
+                            <td class="num">@(string.IsNullOrEmpty(row.Note) ? row.Share.ToString("P1") : "-")</td>
+                            <td class="num">₱@row.ElectricAmount.ToString("N2")</td>
+                            <td class="num">₱@row.WaterAmount.ToString("N2")</td>
+                        </tr>
+                    }
+                    @if (shares.Count == 0)
+                    {
+                        <tr><td colspan="5" class="text-muted">No one stayed in this room during the month.</td></tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="fw-semibold">
+                        <td>Total occupant-days</td>
+                        <td class="num">@occupantDays</td>
+                        <td colspan="3"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Edit"
+       asp-route-id="@Model.Id"
+       class="btn btn-warning">Edit</a>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Back to Meter Readings
+    </a>
+</div>

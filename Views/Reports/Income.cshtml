@@ -1,0 +1,101 @@
+@model List<BoardMate.ViewModels.IncomeReportRow>
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Income Report " + ViewBag.Year;
+    ViewData["Subtitle"] = "Billed charges by billing month, and money collected by payment date";
+    decimal max = Math.Max(1, Model.Max(r => Math.Max(r.TotalBilled, r.Collected)));
+    string F(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}
+
+<partial name="_ReportHeader" />
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card accent-primary"><div class="card-body">
+            <div class="stat-label">Total Billed</div>
+            <div class="stat-value">₱@Model.Sum(r => r.TotalBilled).ToString("N2")</div>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card accent-success"><div class="card-body">
+            <div class="stat-label">Total Collected</div>
+            <div class="stat-value">₱@Model.Sum(r => r.Collected).ToString("N2")</div>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card accent-warning"><div class="card-body">
+            <div class="stat-label">Rent Billed</div>
+            <div class="stat-value">₱@Model.Sum(r => r.Rent).ToString("N2")</div>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card"><div class="card-body">
+            <div class="stat-label">Deposits Received</div>
+            <div class="stat-value">₱@Model.Sum(r => r.DepositsReceived).ToString("N2")</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        Billed vs Collected
+        <span class="float-end small fw-normal">
+            <span class="d-inline-block me-1" style="width:10px;height:10px;background:#94a3b8"></span> Billed
+            <span class="d-inline-block ms-3 me-1" style="width:10px;height:10px;background:#0f766e"></span> Collected
+        </span>
+    </div>
+    <div class="card-body">
+        <div class="chart-bars" style="height:200px">
+            @foreach (var row in Model)
+            {
+                <div class="chart-bar">
+                    <div class="d-flex align-items-end gap-1 w-100 justify-content-center" style="height:100%">
+                        <div class="bar" style="background:#94a3b8;max-width:18px;height:@F(row.TotalBilled / max * 100)%" title="Billed ₱@row.TotalBilled.ToString("N2")"></div>
+                        <div class="bar" style="max-width:18px;height:@F(row.Collected / max * 100)%" title="Collected ₱@row.Collected.ToString("N2")"></div>
+                    </div>
+                    <div class="bar-label">@row.Period.Substring(0, 3)</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Month</th>
+            <th class="num">Rent</th>
+            <th class="num">Utilities</th>
+            <th class="num">Other Charges</th>
+            <th class="num">Total Billed</th>
+            <th class="num">Collected</th>
+            <th class="num">Deposits Received</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model)
+        {
+            <tr>
+                <td>@row.Period</td>
+                <td class="num">₱@row.Rent.ToString("N2")</td>
+                <td class="num">₱@row.Utilities.ToString("N2")</td>
+                <td class="num">₱@row.OtherCharges.ToString("N2")</td>
+                <td class="num fw-semibold">₱@row.TotalBilled.ToString("N2")</td>
+                <td class="num fw-semibold">₱@row.Collected.ToString("N2")</td>
+                <td class="num">₱@row.DepositsReceived.ToString("N2")</td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr class="fw-bold">
+            <td>Total for the year</td>
+            <td class="num">₱@Model.Sum(r => r.Rent).ToString("N2")</td>
+            <td class="num">₱@Model.Sum(r => r.Utilities).ToString("N2")</td>
+            <td class="num">₱@Model.Sum(r => r.OtherCharges).ToString("N2")</td>
+            <td class="num">₱@Model.Sum(r => r.TotalBilled).ToString("N2")</td>
+            <td class="num">₱@Model.Sum(r => r.Collected).ToString("N2")</td>
+            <td class="num">₱@Model.Sum(r => r.DepositsReceived).ToString("N2")</td>
+        </tr>
+    </tfoot>
+</table>

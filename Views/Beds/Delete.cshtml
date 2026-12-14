@@ -1,0 +1,34 @@
+@model BoardMate.Models.Bed
+
+@{
+    ViewData["Title"] = "Delete Bed";
+    var room = (Room?)ViewBag.Room;
+}
+<h1>Delete Bed</h1>
+<div class="alert alert-warning">Are you sure you want to delete this bed?</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Room</dt>
+    <dd class="col-sm-9">Room @room?.RoomNumber</dd>
+
+    <dt class="col-sm-3">Bed Label</dt>
+    <dd class="col-sm-9">@Model.BedLabel</dd>
+
+    <dt class="col-sm-3">Bed Type</dt>
+    <dd class="col-sm-9">@Model.BedType</dd>
+
+    <dt class="col-sm-3">Monthly Rate</dt>
+    <dd class="col-sm-9">₱@Model.MonthlyRate.ToString("N2")</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger">
+        Confirm Delete
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Cancel
+    </a>
+</form>

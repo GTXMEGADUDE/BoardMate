@@ -1,0 +1,72 @@
+@model IEnumerable<BoardMate.Models.Bill>
+
+@{
+    ViewData["Title"] = "My Bills";
+    var tenants = (List<Tenant>)ViewBag.Tenants;
+    int? tenantId = ViewBag.TenantId;
+}
+
+<div class="page-header">
+    <div>
+        <h1>Bills</h1>
+        <p class="subtitle">Monthly bills and their status</p>
+    </div>
+    @if (tenants.Count > 1)
+    {
+        <form method="get">
+            <select name="tenantId" class="form-select" onchange="this.form.submit()">
+                <option value="">All</option>
+                @foreach (var t in tenants)
+                {
+                    <option value="@t.Id" selected="@(tenantId == t.Id)">@t.FullName</option>
+                }
+            </select>
+        </form>
+    }
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Bill No.</th>
+            @if (tenants.Count > 1)
+            {
+                <th>Tenant</th>
+            }
+            <th>Period</th>
+            <th class="num">Total</th>
+            <th class="num">Paid</th>
+            <th class="num">Balance</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var bill in Model)
+        {
+            <tr>
+                <td>@bill.BillNumber</td>
+                @if (tenants.Count > 1)
+                {
+                    <td>@tenants.FirstOrDefault(t => t.Id == bill.TenantId)?.FullName</td>
+                }
+                <td>@bill.PeriodName @(bill.IsFinalBill ? "(final)" : "")</td>
+                <td class="num">₱@bill.TotalAmount.ToString("N2")</td>
+                <td class="num">₱@bill.AmountPaid.ToString("N2")</td>
+                <td class="num">₱@bill.Balance.ToString("N2")</td>
+                <td>@bill.DueDate.ToString("MMM d, yyyy")</td>
+                <td><partial name="_BillStatus" model="bill.Status" /></td>
+                <td>
+                    <a asp-action="Bill"
+                       asp-route-id="@bill.Id"
+                       class="btn btn-info btn-sm">Details</a>
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="9" class="text-muted">No bills yet.</td></tr>
+        }
+    </tbody>
+</table>

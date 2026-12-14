@@ -1,0 +1,96 @@
+@model BoardMate.ViewModels.PaymentListViewModel
+
+@{
+    ViewData["Title"] = "Payments";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Payments &amp; Receipts</h1>
+        <p class="subtitle">@Model.TotalPayments payment(s) &middot; Total ₱@Model.TotalAmount.ToString("N2")</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        Record Payment
+    </a>
+</div>
+
+<div class="filter-bar">
+    <form asp-action="Index" method="get" class="d-flex flex-wrap gap-2 align-items-center">
+        <input type="search" name="searchTerm" value="@Model.SearchTerm" placeholder="Tenant, receipt or reference no." class="form-control w-auto" />
+        <input type="number" name="year" value="@Model.Year" placeholder="Year" class="form-control w-auto" style="max-width:110px" />
+        <select name="month" class="form-select w-auto">
+            <option value="">All months</option>
+            @for (int m = 1; m <= 12; m++)
+            {
+                <option value="@m" selected="@(Model.Month == m)">@(new DateTime(2000, m, 1).ToString("MMMM"))</option>
+            }
+        </select>
+        <select name="method" class="form-select w-auto">
+            <option value="">All methods</option>
+            @foreach (var m in PaymentMethods.All.Append("Deposit"))
+            {
+                <option value="@m" selected="@(Model.Method == m)">@m</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-outline-secondary">Filter</button>
+        <a asp-action="Index" class="btn btn-link">Clear</a>
+    </form>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Receipt No.</th>
+            <th>Date</th>
+            <th>Tenant</th>
+            <th>Payment For</th>
+            <th>Method</th>
+            <th>Reference No.</th>
+            <th class="num">Amount</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var payment in Model.Payments)
+        {
+            <tr>
+                <td>@payment.ReceiptNumber</td>
+                <td>@payment.PaymentDate.ToString("MMM d, yyyy")</td>
+                <td><a asp-controller="Tenants" asp-action="Details" asp-route-id="@payment.TenantId">@Model.TenantNames.GetValueOrDefault(payment.TenantId)</a></td>
+                <td>@payment.PaymentFor</td>
+                <td>@payment.Method</td>
+                <td>@payment.ReferenceNumber</td>
+                <td class="num fw-semibold">₱@payment.Amount.ToString("N2")</td>
+                <td>
+                    <a asp-action="Receipt"
+                       asp-route-id="@payment.Id"
+                       class="btn btn-info btn-sm">Receipt</a>
+
+                    @if (User.IsInRole(Roles.Owner))
+                    {
+                        <a asp-action="Delete"
+                           asp-route-id="@payment.Id"
+                           class="btn btn-danger btn-sm">Void</a>
+                    }
+                </td>
+            </tr>
+        }
+        @if (!Model.Payments.Any())
+        {
+            <tr><td colspan="8" class="text-muted">No payments found.</td></tr>
+        }
+    </tbody>
+</table>
+
+<partial name="_Pagination" model='new PaginationViewModel
+{
+    CurrentPage = Model.CurrentPage,
+    TotalPages = Model.TotalPages,
+    RouteValues = new Dictionary<string, string>
+    {
+        ["searchTerm"] = Model.SearchTerm,
+        ["year"] = Model.Year?.ToString() ?? "",
+        ["month"] = Model.Month?.ToString() ?? "",
+        ["method"] = Model.Method ?? ""
+    }
+}' />

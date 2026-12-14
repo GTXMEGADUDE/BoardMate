@@ -1,0 +1,113 @@
+@{
+    ViewData["Title"] = "Generate Monthly Bills";
+    int year = ViewBag.Year;
+    int month = ViewBag.Month;
+    var rooms = (List<Room>)ViewBag.Rooms;
+    var readings = (List<MeterReading>)ViewBag.Readings;
+    var billedPeriods = (List<ChartItem>)ViewBag.BilledPeriods;
+    var recentMonths = Enumerable.Range(0, 4).Select(i => DateTime.Today.AddMonths(-i)).Select(d => new DateTime(d.Year, d.Month, 1)).ToList();
+}
+
+<h1>Generate Monthly Bills</h1>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="Generate" method="post">
+                    <div class="row">
+                        <div class="col-7 form-group mb-3">
+                            <label for="month" class="form-label">Month</label>
+                            <select id="month" name="month" class="form-select">
+                                @for (int m = 1; m <= 12; m++)
+                                {
+                                    <option value="@m" selected="@(m == month)">@(new DateTime(2000, m, 1).ToString("MMMM"))</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-5 form-group mb-3">
+                            <label for="year" class="form-label">Year</label>
+                            <input id="year" name="year" type="number" class="form-control" value="@year" />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Generate Bills
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                </form>
+
+                <hr />
+                <p class="small text-muted mb-1"><strong>What each bill contains</strong></p>
+                <ol class="small text-muted ps-3 mb-0">
+                    <li>Rent for the days the tenant stayed in the month.</li>
+                    <li>The tenant's share of the room's electricity and water, split by the number of days each occupant stayed.</li>
+                    <li>The monthly appliance fee, if any.</li>
+                    <li>The unpaid balance of the last bill, plus the late fee if it is already past due.</li>
+                </ol>
+                <p class="small text-muted mt-2 mb-0">
+                    Tenants who already have a bill for the month are skipped, so it is safe to run again after adding a late reading.
+                    Tenants and their parents/guardians are notified.
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card mb-4">
+            <div class="card-header">Meter readings recorded</div>
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Room</th>
+                        @foreach (var m in recentMonths)
+                        {
+                            <th class="text-center">@m.ToString("MMM yyyy")</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var room in rooms)
+                    {
+                        <tr>
+                            <td>Room @room.RoomNumber</td>
+                            @foreach (var m in recentMonths)
+                            {
+                                bool has = readings.Any(r => r.RoomId == room.Id && r.Year == m.Year && r.Month == m.Month);
+                                <td class="text-center">
+                                    @if (has)
+                                    {
+                                        <span class="text-success">&#10003;</span>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="MeterReadings" asp-action="Create" asp-route-roomId="@room.Id" asp-route-year="@m.Year" asp-route-month="@m.Month" class="small">Add</a>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Months already billed</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var period in billedPeriods)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@period.Label</span>
+                        <span class="text-muted">@period.Value.ToString("0") bill(s)</span>
+                    </li>
+                }
+                @if (billedPeriods.Count == 0)
+                {
+                    <li class="list-group-item text-muted">No bills yet.</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

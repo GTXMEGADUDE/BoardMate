@@ -1,0 +1,69 @@
+@model BoardMate.ViewModels.RoomPlanFormViewModel
+
+@{
+    var room = (Room)ViewBag.Room;
+    bool isNew = ViewBag.IsNew;
+    ViewData["Title"] = "Room Plan - Room " + room.RoomNumber;
+}
+
+<div class="page-header">
+    <div>
+        <h1>Room Plan Designer: Room @room.RoomNumber</h1>
+        <p class="subtitle">
+            Draw the room with shapes. Place the beds, niches, cabinets and other furniture, then link each bed shape to its bed record.
+        </p>
+    </div>
+    <form asp-action="Edit" method="post" id="planForm" class="d-flex gap-2">
+        <input type="hidden" asp-for="RoomId" />
+        <input type="hidden" asp-for="WidthCm" id="planWidth" />
+        <input type="hidden" asp-for="LengthCm" id="planLength" />
+        <input type="hidden" asp-for="ShapesJson" id="planShapes" />
+
+        <button type="submit" class="btn btn-primary">
+            Save Room Plan
+        </button>
+
+        <a asp-controller="Rooms" asp-action="Details" asp-route-id="@room.Id" class="btn btn-secondary">
+            Cancel
+        </a>
+    </form>
+</div>
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="rp-designer" id="roomPlanDesigner" data-beds="@ViewBag.BedsJson">
+    <div class="rp-toolbar"></div>
+    <div class="rp-body">
+        <aside class="rp-palette" aria-label="Shapes"></aside>
+        <div class="rp-canvas-wrap"></div>
+        <aside class="rp-side">
+            <div class="rp-props"></div>
+            <hr />
+            <div class="rp-beds"></div>
+        </aside>
+    </div>
+    <div class="rp-statusbar"></div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            RoomPlan.designer({
+                root: document.getElementById('roomPlanDesigner'),
+                plan: {
+                    width: @Model.WidthCm,
+                    length: @Model.LengthCm,
+                    shapes: JSON.parse(document.getElementById('planShapes').value || '[]')
+                },
+                beds: JSON.parse(document.getElementById('roomPlanDesigner').getAttribute('data-beds') || '[]'),
+                isNew: @(isNew ? "true" : "false"),
+                form: document.getElementById('planForm'),
+                inputs: {
+                    shapes: document.getElementById('planShapes'),
+                    width: document.getElementById('planWidth'),
+                    length: document.getElementById('planLength')
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,181 @@
+﻿@model BoardMate.ViewModels.TenantFormViewModel
+
+<h2 class="h6 text-uppercase text-muted mt-2 mb-3">Personal Information</h2>
+<div class="row">
+    <div class="col-md-4 form-group mb-3">
+        <label asp-for="FirstName" class="form-label">First Name</label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 form-group mb-3">
+        <label asp-for="LastName" class="form-label">Last Name</label>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName" class="text-danger"></span>
+    </div>
+    <div class="col-md-2 form-group mb-3">
+        <label asp-for="Sex" class="form-label">Sex</label>
+        <select asp-for="Sex" class="form-select">
+            <option value="">- Select -</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+        </select>
+        <span asp-validation-for="Sex" class="text-danger"></span>
+    </div>
+    <div class="col-md-2 form-group mb-3">
+        <label asp-for="TenantType" class="form-label">Tenant Type</label>
+        <select asp-for="TenantType" class="form-select">
+            <option value="Student">Student</option>
+            <option value="Working">Working Boarder</option>
+        </select>
+        <span asp-validation-for="TenantType" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 form-group mb-3">
+        <label asp-for="ContactNumber" class="form-label">Contact Number</label>
+        <input asp-for="ContactNumber" class="form-control" type="tel" inputmode="numeric" maxlength="12" pattern="\d{1,12}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,12)" />
+        <span asp-validation-for="ContactNumber" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 form-group mb-3">
+        <label asp-for="Email" class="form-label">Email</label>
+        <input asp-for="Email" type="email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 form-group mb-3">
+        <label asp-for="HomeAddress" class="form-label">Home Address</label>
+        <input asp-for="HomeAddress" class="form-control" />
+        <span asp-validation-for="HomeAddress" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 form-group mb-3">
+        <label asp-for="School" class="form-label">School / Workplace</label>
+        <input asp-for="School" class="form-control" />
+        <span asp-validation-for="School" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 form-group mb-3">
+        <label asp-for="Course" class="form-label">Course / Occupation</label>
+        <input asp-for="Course" class="form-control" />
+        <span asp-validation-for="Course" class="text-danger"></span>
+    </div>
+</div>
+
+<h2 class="h6 text-uppercase text-muted mt-3 mb-3">Parent / Guardian</h2>
+<div class="row">
+    <div class="col-md-4 form-group mb-3">
+        <label asp-for="GuardianName" class="form-label">Guardian Name</label>
+        <input asp-for="GuardianName" class="form-control" />
+        <span asp-validation-for="GuardianName" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 form-group mb-3">
+        <label asp-for="GuardianRelationship" class="form-label">Relationship</label>
+        <input asp-for="GuardianRelationship" class="form-control" placeholder="e.g. Mother" />
+        <span asp-validation-for="GuardianRelationship" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 form-group mb-3">
+        <label asp-for="GuardianContact" class="form-label">Guardian Contact</label>
+        <input asp-for="GuardianContact" class="form-control" type="tel" inputmode="numeric" maxlength="12" pattern="\d{1,12}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,12)" />
+        <span asp-validation-for="GuardianContact" class="text-danger"></span>
+    </div>
+</div>
+
+<h2 class="h6 text-uppercase text-muted mt-3 mb-3">Charges</h2>
+<div class="row">
+    <div class="col-md-4 form-group mb-3">
+        <label asp-for="DepositRequired" class="form-label">Required Deposit</label>
+        <input asp-for="DepositRequired" type="number" step="0.01" min="0" class="form-control" />
+        <span asp-validation-for="DepositRequired" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 form-group mb-3">
+        <label asp-for="ApplianceFee" class="form-label">Monthly Appliance Fee</label>
+        <input asp-for="ApplianceFee" type="number" step="0.01" min="0" class="form-control" />
+        <span asp-validation-for="ApplianceFee" class="text-danger"></span>
+    </div>
+    <div class="col-md-4 form-group mb-3">
+        <label asp-for="ApplianceNotes" class="form-label">Appliances</label>
+        <input asp-for="ApplianceNotes" class="form-control" placeholder="e.g. Laptop, rice cooker" />
+        <span asp-validation-for="ApplianceNotes" class="text-danger"></span>
+    </div>
+</div>
+
+<h2 class="h6 text-uppercase text-muted mt-3 mb-3">Login Accounts</h2>
+<div class="row">
+    <div class="col-md-6 form-group mb-3">
+        <label asp-for="UserId" class="form-label">Tenant Login Account</label>
+        <select asp-for="UserId" asp-items="ViewBag.TenantUsers" class="form-select">
+            <option value="">- None -</option>
+        </select>
+        <div class="form-text">Lets the tenant see bills, receipts and notices.</div>
+    </div>
+    <div class="col-md-6 form-group mb-3">
+        <label asp-for="GuardianUserId" class="form-label">Parent / Guardian Login Account</label>
+        <select asp-for="GuardianUserId" asp-items="ViewBag.GuardianUsers" class="form-select">
+            <option value="">- None -</option>
+        </select>
+        <div class="form-text">Lets the parent/guardian see what is owed and paid.</div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var tenantUsers = @Html.Raw(System.Text.Json.JsonSerializer.Serialize((object)ViewBag.TenantUserData));
+        var guardianUsers = @Html.Raw(System.Text.Json.JsonSerializer.Serialize((object)ViewBag.GuardianUserData));
+
+        function digits(value) {
+            return (value || '').replace(/\D/g, '').slice(0, 12);
+        }
+
+        function set(id, value) {
+            var el = document.getElementById(id);
+            if (el && value) {
+                el.value = value;
+            }
+        }
+
+        document.getElementById('UserId').addEventListener('change', function () {
+            var u = tenantUsers[this.value];
+            if (!u) return;
+            if (u.FirstName) {
+                set('FirstName', u.FirstName);
+                set('LastName', u.LastName);
+            } else {
+                var name = (u.FullName || '').trim();
+                var cut = name.lastIndexOf(' ');
+                if (cut > 0) {
+                    set('FirstName', name.substring(0, cut));
+                    set('LastName', name.substring(cut + 1));
+                } else {
+                    set('FirstName', name);
+                }
+            }
+            set('Email', u.Email);
+            set('ContactNumber', digits(u.ContactNumber));
+            set('Sex', u.Sex);
+            set('TenantType', u.TenantType);
+            set('HomeAddress', u.HomeAddress);
+            set('School', u.School);
+            set('Course', u.Course);
+            set('GuardianName', u.GuardianName);
+            set('GuardianRelationship', u.GuardianRelationship);
+            set('GuardianContact', digits(u.GuardianContact));
+            if (u.GuardianUserId) {
+                set('GuardianUserId', String(u.GuardianUserId));
+            }
+        });
+
+        document.getElementById('GuardianUserId').addEventListener('change', function () {
+            var u = guardianUsers[this.value];
+            if (!u) return;
+            set('GuardianName', u.FullName);
+            set('GuardianContact', digits(u.ContactNumber));
+            set('GuardianRelationship', u.GuardianRelationship);
+        });
+    })();
+</script>
+
+<div class="form-group mb-3">
+    <label asp-for="Notes" class="form-label">Notes</label>
+    <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+</div>

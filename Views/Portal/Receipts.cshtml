@@ -1,0 +1,68 @@
+@model IEnumerable<BoardMate.Models.Payment>
+
+@{
+    ViewData["Title"] = "My Receipts";
+    var tenants = (List<Tenant>)ViewBag.Tenants;
+    int? tenantId = ViewBag.TenantId;
+}
+
+<div class="page-header">
+    <div>
+        <h1>Receipts</h1>
+        <p class="subtitle">Every payment recorded by the caretaker or owner</p>
+    </div>
+    @if (tenants.Count > 1)
+    {
+        <form method="get">
+            <select name="tenantId" class="form-select" onchange="this.form.submit()">
+                <option value="">All</option>
+                @foreach (var t in tenants)
+                {
+                    <option value="@t.Id" selected="@(tenantId == t.Id)">@t.FullName</option>
+                }
+            </select>
+        </form>
+    }
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Receipt No.</th>
+            <th>Date</th>
+            @if (tenants.Count > 1)
+            {
+                <th>Tenant</th>
+            }
+            <th>Payment For</th>
+            <th>Method</th>
+            <th class="num">Amount</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var payment in Model)
+        {
+            <tr>
+                <td>@payment.ReceiptNumber</td>
+                <td>@payment.PaymentDate.ToString("MMM d, yyyy")</td>
+                @if (tenants.Count > 1)
+                {
+                    <td>@tenants.FirstOrDefault(t => t.Id == payment.TenantId)?.FullName</td>
+                }
+                <td>@payment.PaymentFor</td>
+                <td>@payment.Method @(string.IsNullOrEmpty(payment.ReferenceNumber) ? "" : "· " + payment.ReferenceNumber)</td>
+                <td class="num">₱@payment.Amount.ToString("N2")</td>
+                <td>
+                    <a asp-action="Receipt"
+                       asp-route-id="@payment.Id"
+                       class="btn btn-info btn-sm">View Receipt</a>
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="7" class="text-muted">No payments yet.</td></tr>
+        }
+    </tbody>
+</table>

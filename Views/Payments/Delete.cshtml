@@ -1,0 +1,43 @@
+@model BoardMate.Models.Payment
+
+@{
+    ViewData["Title"] = "Void Payment";
+    var tenant = (Tenant?)ViewBag.Tenant;
+    var bill = (Bill?)ViewBag.Bill;
+}
+
+<h1>Void Payment</h1>
+
+<div class="alert alert-warning">
+    Are you sure you want to void this payment? Use this only when a payment was entered by mistake.
+    The amount will be added back to the tenant's balance.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Receipt No.</dt>
+    <dd class="col-sm-9">@Model.ReceiptNumber</dd>
+
+    <dt class="col-sm-3">Tenant</dt>
+    <dd class="col-sm-9">@tenant?.FullName</dd>
+
+    <dt class="col-sm-3">Payment For</dt>
+    <dd class="col-sm-9">@Model.PaymentFor @(bill != null ? "(" + bill.BillNumber + ")" : "")</dd>
+
+    <dt class="col-sm-3">Amount</dt>
+    <dd class="col-sm-9">₱@Model.Amount.ToString("N2")</dd>
+
+    <dt class="col-sm-3">Date</dt>
+    <dd class="col-sm-9">@Model.PaymentDate.ToString("MMMM d, yyyy")</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger">
+        Confirm Void
+    </button>
+
+    <a asp-action="Receipt" asp-route-id="@Model.Id" class="btn btn-secondary">
+        Cancel
+    </a>
+</form>

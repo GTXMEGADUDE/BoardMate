@@ -1,0 +1,73 @@
+@model List<BoardMate.ViewModels.BalanceReportRow>
+
+@{
+    ViewData["Title"] = "Balances Due Report";
+    ViewData["Subtitle"] = "Unpaid balances as of " + DateTime.Today.ToString("MMMM d, yyyy");
+}
+
+<partial name="_ReportHeader" />
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card accent-warning"><div class="card-body">
+            <div class="stat-label">Total Unpaid</div>
+            <div class="stat-value">₱@Model.Sum(r => r.Balance).ToString("N2")</div>
+            <div class="stat-note">@Model.Count tenant(s)</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card accent-danger"><div class="card-body">
+            <div class="stat-label">Past Due</div>
+            <div class="stat-value">₱@Model.Sum(r => r.Overdue).ToString("N2")</div>
+            <div class="stat-note">@Model.Count(r => r.Overdue > 0) tenant(s)</div>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card accent-primary"><div class="card-body">
+            <div class="stat-label">Not Yet Due</div>
+            <div class="stat-value">₱@((Model.Sum(r => r.Balance) - Model.Sum(r => r.Overdue)).ToString("N2"))</div>
+        </div></div>
+    </div>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Tenant</th>
+            <th>Bed</th>
+            <th>Parent / Guardian</th>
+            <th>Latest Bill</th>
+            <th>Due Date</th>
+            <th class="num">Balance</th>
+            <th class="num">Past Due</th>
+            <th class="num">Days Overdue</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model)
+        {
+            <tr>
+                <td><a asp-controller="Tenants" asp-action="Details" asp-route-id="@row.TenantId">@row.TenantName</a> <span class="small text-muted">(@row.Status)</span></td>
+                <td>@row.Bed</td>
+                <td>@row.GuardianName <div class="small text-muted">@row.GuardianContact</div></td>
+                <td>@row.LatestBill</td>
+                <td>@row.DueDate.ToString("MMM d, yyyy")</td>
+                <td class="num fw-semibold">₱@row.Balance.ToString("N2")</td>
+                <td class="num @(row.Overdue > 0 ? "text-danger fw-semibold" : "")">₱@row.Overdue.ToString("N2")</td>
+                <td class="num">@row.DaysOverdue</td>
+            </tr>
+        }
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="8" class="text-muted">No unpaid balances.</td></tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr class="fw-bold">
+            <td colspan="5">Total</td>
+            <td class="num">₱@Model.Sum(r => r.Balance).ToString("N2")</td>
+            <td class="num">₱@Model.Sum(r => r.Overdue).ToString("N2")</td>
+            <td></td>
+        </tr>
+    </tfoot>
+</table>

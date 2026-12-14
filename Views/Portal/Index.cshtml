@@ -1,0 +1,235 @@
+@model List<BoardMate.ViewModels.PortalTenantViewModel>
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "My Account";
+    var notices = (List<Notice>)ViewBag.Notices;
+    var notifications = (List<Notification>)ViewBag.Notifications;
+    var setting = (Setting)ViewBag.Setting;
+    bool isGuardian = User.IsInRole(Roles.Guardian);
+    string F(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}
+
+<div class="page-header">
+    <div>
+        <h1>Hello, @User.GetFullName()</h1>
+        <p class="subtitle">@setting.BoardingHouseName &middot; Curfew @setting.Curfew</p>
+    </div>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">
+        Your account is not linked to a tenant record yet. Please ask the caretaker or owner to link it
+        so you can see @(isGuardian ? "your child's" : "your") room, bills, payments and balance.
+    </div>
+}
+
+@foreach (var item in Model)
+{
+    var bill = item.LatestBill;
+    var usage = item.RecentBills.Where(b => !b.IsFinalBill).OrderBy(b => b.Year).ThenBy(b => b.Month).ToList();
+    decimal maxKwh = Math.Max(1, usage.Count == 0 ? 1 : usage.Max(b => b.ElectricUsage));
+
+    @if (isGuardian || Model.Count > 1)
+    {
+        <h2 class="mt-2 mb-3">@item.Tenant.FullName <partial name="_TenantStatus" model="item.Tenant.Status" /></h2>
+    }
+
+    @if (item.OverdueAmount > 0)
+    {
+        <div class="alert alert-danger d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span><strong>Overdue balance: ₱@item.OverdueAmount.ToString("N2").</strong> Please pay the caretaker or send it through GCash/Maya as soon as possible.</span>
+            <a asp-action="Bill" asp-route-id="@bill!.Id" class="btn btn-sm btn-light">View bill</a>
+        </div>
+    }
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between">
+                    <span>@(isGuardian ? "Room and Bed" : "My Room and Bed")</span>
+                    <span class="fw-normal">@item.BedName</span>
+                </div>
+                <div class="card-body">
+                    @if (item.Room != null)
+                    {
+                        <p class="small text-muted mb-2">
+                            Room @item.Room.RoomNumber &middot; @item.Room.Floor &middot; @item.Room.RoomType &middot; Inclusions: @item.Room.Inclusions
+                            @if (item.RoommateNames.Count > 0)
+                            {
+                                <br />
+                                <span>Roommates: @string.Join(", ", item.RoommateNames)</span>
+                            }
+                        </p>
+                    }
+                    @if (item.Plan != null)
+                    {
+                        <div class="roomplan-view"
+                             data-width="@item.Plan.WidthCm"
+                             data-length="@item.Plan.LengthCm"
+                             data-shapes="@item.Plan.ShapesJson"
+                             data-beds="@item.BedInfoJson"
+                             data-title="Room plan"></div>
+                    }
+                    else if (item.Room != null)
+                    {
+                        <div class="plan-empty">The room plan has not been drawn yet.</div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">No bed assigned right now.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card mb-4">
+                <div class="card-header">Current Bill</div>
+                <div class="card-body">
+                    @if (bill != null)
+                    {
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="stat-label">Balance to pay</div>
+                                <div class="stat-value @(item.Balance > 0 ? "text-danger" : "text-success")">₱@item.Balance.ToString("N2")</div>
+                            </div>
+                            <partial name="_BillStatus" model="bill.Status" />
+                        </div>
+                        <dl class="row small mt-3 mb-3">
+                            <dt class="col-6">Bill</dt>
+                            <dd class="col-6 text-end">@bill.PeriodName</dd>
+                            <dt class="col-6">Total amount due</dt>
+                            <dd class="col-6 text-end">₱@bill.TotalAmount.ToString("N2")</dd>
+                            <dt class="col-6">Paid</dt>
+                            <dd class="col-6 text-end">₱@bill.AmountPaid.ToString("N2")</dd>
+                            <dt class="col-6">Due date</dt>
+                            <dd class="col-6 text-end">@bill.DueDate.ToString("MMMM d, yyyy")</dd>
+                        </dl>
+                        <a asp-action="Bill" asp-route-id="@bill.Id" class="btn btn-primary btn-sm">View Bill</a>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">No bills yet.</p>
+                    }
+                    <a asp-action="Ledger" asp-route-id="@item.Tenant.Id" class="btn btn-outline-secondary btn-sm">Statement</a>
+                    <a asp-action="Receipts" asp-route-tenantId="@item.Tenant.Id" class="btn btn-outline-secondary btn-sm">Receipts</a>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header">Deposit</div>
+                <div class="card-body small">
+                    Paid ₱@item.Tenant.DepositPaid.ToString("N2") of ₱@item.Tenant.DepositRequired.ToString("N2")
+                    @if (item.Tenant.Status == TenantStatus.MovedOut)
+                    {
+                        <div>Applied to final bill: ₱@item.Tenant.DepositApplied.ToString("N2") &middot; Refund: ₱@item.Tenant.DepositRefund.ToString("N2")</div>
+                    }
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Recent Payments</div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var payment in item.RecentPayments)
+                    {
+                        <li class="list-group-item d-flex justify-content-between">
+                            <a asp-action="Receipt" asp-route-id="@payment.Id">@payment.PaymentDate.ToString("MMM d") &middot; @payment.Method</a>
+                            <span class="money">₱@payment.Amount.ToString("N2")</span>
+                        </li>
+                    }
+                    @if (item.RecentPayments.Count == 0)
+                    {
+                        <li class="list-group-item text-muted">No payments yet.</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    @if (usage.Count > 0)
+    {
+        <div class="card mb-4">
+            <div class="card-header">Electricity and Water Use (your share)</div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="chart-bars" style="height:150px">
+                            @foreach (var b in usage)
+                            {
+                                <div class="chart-bar">
+                                    <div class="bar-value">@b.ElectricUsage.ToString("N0") kWh</div>
+                                    <div class="bar" style="background:#f59e0b;height:@F(b.ElectricUsage / maxKwh * 100)%"></div>
+                                    <div class="bar-label">@(new DateTime(b.Year, b.Month, 1).ToString("MMM"))</div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-sm mb-0">
+                            <thead>
+                                <tr><th>Month</th><th class="num">kWh</th><th class="num">cu. m.</th><th class="num">Utilities</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var b in usage)
+                                {
+                                    <tr>
+                                        <td>@b.PeriodName</td>
+                                        <td class="num">@b.ElectricUsage.ToString("N1")</td>
+                                        <td class="num">@b.WaterUsage.ToString("N2")</td>
+                                        <td class="num">₱@((b.ElectricShare + b.WaterShare).ToString("N2"))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <p class="small text-muted mb-0 mt-2">
+                    Turning off lights and fans when leaving the room lowers the bill for you and your roommates.
+                </p>
+            </div>
+        </div>
+    }
+}
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                Notices
+                <a asp-controller="Notices" asp-action="Index" class="float-end small fw-normal">See all</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var notice in notices)
+                {
+                    <li class="list-group-item">
+                        <a asp-controller="Notices" asp-action="Details" asp-route-id="@notice.Id" class="fw-semibold">@notice.Title</a>
+                        <div class="small text-muted">@notice.Category &middot; @notice.DatePosted.ToString("MMM d")</div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                Notifications
+                <a asp-controller="Notifications" asp-action="Index" class="float-end small fw-normal">See all</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach (var notification in notifications)
+                {
+                    <li class="list-group-item @(notification.IsRead ? "" : "list-group-item-warning")">
+                        <a asp-controller="Notifications" asp-action="Open" asp-route-id="@notification.Id" class="fw-semibold">@notification.Title</a>
+                        <div class="small">@notification.Message</div>
+                    </li>
+                }
+                @if (notifications.Count == 0)
+                {
+                    <li class="list-group-item text-muted">No notifications yet.</li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

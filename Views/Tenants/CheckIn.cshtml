@@ -1,0 +1,47 @@
+@model BoardMate.Models.Tenant
+
+@{
+    ViewData["Title"] = "Check In";
+    string bedName = ViewBag.BedName;
+}
+
+<h1>Check In Reserved Tenant</h1>
+
+<div class="alert alert-info">
+    The tenant arrived. Checking in marks the bed as occupied and starts the billing from the move-in date.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Tenant</dt>
+    <dd class="col-sm-9">@Model.FullName</dd>
+
+    <dt class="col-sm-3">Reserved Bed</dt>
+    <dd class="col-sm-9">@bedName</dd>
+
+    <dt class="col-sm-3">Expected Move-in</dt>
+    <dd class="col-sm-9">@Model.MoveInDate.ToString("MMMM d, yyyy")</dd>
+
+    <dt class="col-sm-3">Deposit</dt>
+    <dd class="col-sm-9">₱@Model.DepositPaid.ToString("N2") paid of ₱@Model.DepositRequired.ToString("N2")</dd>
+</dl>
+
+<form asp-action="CheckIn" method="post" class="row g-3 align-items-end">
+    <input type="hidden" asp-for="Id" />
+
+    <div class="col-md-4">
+        <label for="moveInDate" class="form-label">Actual Move-in Date</label>
+        <input type="date" id="moveInDate" name="moveInDate" class="form-control"
+               value="@(Model.MoveInDate > DateTime.Today ? DateTime.Today.ToString("yyyy-MM-dd") : Model.MoveInDate.ToString("yyyy-MM-dd"))"
+               max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+    </div>
+
+    <div class="col-md-8">
+        <button type="submit" class="btn btn-primary">
+            Confirm Check In
+        </button>
+
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">
+            Cancel
+        </a>
+    </div>
+</form>

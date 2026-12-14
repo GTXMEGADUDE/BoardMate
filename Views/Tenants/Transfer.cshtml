@@ -1,0 +1,64 @@
+@model BoardMate.ViewModels.TransferViewModel
+
+@{
+    ViewData["Title"] = "Transfer Room";
+}
+
+<h1>Transfer Room / Bed</h1>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Transfer" method="post">
+            <input type="hidden" asp-for="TenantId" />
+            <input type="hidden" asp-for="TenantName" />
+            <input type="hidden" asp-for="CurrentBed" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <dl class="row">
+                <dt class="col-sm-3">Tenant</dt>
+                <dd class="col-sm-9">@Model.TenantName</dd>
+
+                <dt class="col-sm-3">Current Bed</dt>
+                <dd class="col-sm-9">@Model.CurrentBed</dd>
+            </dl>
+
+            <div class="row">
+                <div class="col-md-8 form-group mb-3">
+                    <label asp-for="NewBedId" class="form-label">New Bed</label>
+                    <select asp-for="NewBedId" asp-items="ViewBag.BedList" class="form-select">
+                        <option value="0">- Select an available bed -</option>
+                    </select>
+                    <span asp-validation-for="NewBedId" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 form-group mb-3">
+                    <label asp-for="TransferDate" class="form-label">Transfer Date</label>
+                    <input asp-for="TransferDate" class="form-control" />
+                    <span asp-validation-for="TransferDate" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Reason" class="form-label">Reason</label>
+                <input asp-for="Reason" class="form-control" placeholder="e.g. Asked for a lower bunk" />
+            </div>
+
+            <p class="text-muted small">
+                Rent and utilities for this month are split by the number of days spent in each bed.
+            </p>
+
+            <button type="submit" class="btn btn-primary">
+                Transfer Tenant
+            </button>
+
+            <a asp-action="Details" asp-route-id="@Model.TenantId" class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

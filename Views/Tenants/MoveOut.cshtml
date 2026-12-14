@@ -1,0 +1,156 @@
+@model BoardMate.ViewModels.MoveOutViewModel
+
+@{
+    ViewData["Title"] = "Move Out";
+}
+
+<h1>Move Out: @Model.TenantName</h1>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="MoveOut" method="post">
+                    <input type="hidden" asp-for="TenantId" />
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger"></div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="MoveOutDate" class="form-label">Move-out Date</label>
+                        <input asp-for="MoveOutDate" class="form-control" />
+                        <span asp-validation-for="MoveOutDate" class="text-danger"></span>
+                        <div class="form-text">Rent is charged up to the day before this date.</div>
+                    </div>
+
+                    @{
+                        var u = Model.Utilities;
+                    }
+                    <h2 class="h6 text-uppercase text-muted mt-4 mb-2">Electricity and Water, Room @u.RoomNumber</h2>
+
+                    @if (u.Mode == "Readings")
+                    {
+                        <p class="form-text mt-0">
+                            Read the room's meters today. This tenant pays a share of what the room used since the
+                            @u.PreviousReadingDate?.ToString("MMMM d") reading, based on the days each occupant stayed.
+                            The other occupants pay the rest when the monthly bills are generated.
+                        </p>
+                        <div class="row">
+                            <div class="col-md-6 form-group mb-3">
+                                @if (u.ElectricIncluded)
+                                {
+                                    <p class="text-muted small mb-0">Electricity is included in the rent.</p>
+                                }
+                                else
+                                {
+                                    <label asp-for="ElectricReadingToday" class="form-label"></label>
+                                    <input asp-for="ElectricReadingToday" type="number" step="0.01" min="0" class="form-control" />
+                                    <div class="form-text">Last reading: @u.PreviousElectric?.ToString("N0") kWh &middot; ₱@u.ElectricRate.ToString("N2") per kWh</div>
+                                    <span asp-validation-for="ElectricReadingToday" class="text-danger"></span>
+                                }
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                @if (u.WaterIncluded)
+                                {
+                                    <p class="text-muted small mb-0">Water is included in the rent.</p>
+                                }
+                                else
+                                {
+                                    <label asp-for="WaterReadingToday" class="form-label"></label>
+                                    <input asp-for="WaterReadingToday" type="number" step="0.01" min="0" class="form-control" />
+                                    <div class="form-text">Last reading: @u.PreviousWater?.ToString("N0") cu. m. &middot; ₱@u.WaterRate.ToString("N2") per cu. m.</div>
+                                    <span asp-validation-for="WaterReadingToday" class="text-danger"></span>
+                                }
+                            </div>
+                        </div>
+                    }
+                    else if (u.Mode == "Manual")
+                    {
+                        <p class="form-text mt-0">
+                            Room @u.RoomNumber has no earlier meter reading to start from, so enter this tenant's share yourself.
+                            It will be taken out of the room's cost before the other occupants share the rest.
+                        </p>
+                        <div class="row">
+                            <div class="col-md-6 form-group mb-3">
+                                <label asp-for="FinalElectricCharge" class="form-label">Final Electricity Charge</label>
+                                <input asp-for="FinalElectricCharge" type="number" step="0.01" min="0" class="form-control" disabled="@u.ElectricIncluded" />
+                                <span asp-validation-for="FinalElectricCharge" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 form-group mb-3">
+                                <label asp-for="FinalWaterCharge" class="form-label">Final Water Charge</label>
+                                <input asp-for="FinalWaterCharge" type="number" step="0.01" min="0" class="form-control" disabled="@u.WaterIncluded" />
+                                <span asp-validation-for="FinalWaterCharge" class="text-danger"></span>
+                            </div>
+                        </div>
+                    }
+                    else if (u.Mode == "MonthReading")
+                    {
+                        <p class="text-muted small">
+                            The meters of Room @u.RoomNumber were already read for this month. This tenant's share is computed
+                            from that reading, counting only the days until the move-out date.
+                        </p>
+                    }
+                    else if (u.Mode == "AlreadyBilled")
+                    {
+                        <p class="text-muted small">This month's utilities are already on the tenant's monthly bill.</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted small">Electricity and water of Room @u.RoomNumber are included in the rent.</p>
+                    }
+
+                    <div class="row">
+                        <div class="col-md-4 form-group mb-3">
+                            <label asp-for="DamageCharges" class="form-label">Damage / Other Charges</label>
+                            <input asp-for="DamageCharges" type="number" step="0.01" min="0" class="form-control" />
+                            <span asp-validation-for="DamageCharges" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-8 form-group mb-3">
+                            <label asp-for="DamageNotes" class="form-label">Notes</label>
+                            <input asp-for="DamageNotes" class="form-control" placeholder="e.g. Broken cabinet lock" />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-danger"
+                            onclick="return confirm('Move this tenant out and create the final bill?');">
+                        Move Out and Create Final Bill
+                    </button>
+
+                    <a asp-action="Details" asp-route-id="@Model.TenantId" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">Before Moving Out</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-6">Bed</dt>
+                    <dd class="col-sm-6">@Model.BedName</dd>
+
+                    <dt class="col-sm-6">Moved In</dt>
+                    <dd class="col-sm-6">@Model.MoveInDate.ToString("MMM d, yyyy")</dd>
+
+                    <dt class="col-sm-6">Unpaid Balance</dt>
+                    <dd class="col-sm-6 @(Model.OutstandingBalance > 0 ? "text-danger fw-semibold" : "")">₱@Model.OutstandingBalance.ToString("N2")</dd>
+
+                    <dt class="col-sm-6">Deposit Held</dt>
+                    <dd class="col-sm-6">₱@Model.DepositPaid.ToString("N2")</dd>
+                </dl>
+                <hr />
+                <p class="small text-muted mb-0">
+                    The final bill = rent for the days stayed this month + the tenant's share of this month's
+                    electricity and water + damage charges + unpaid balance.
+                    The deposit is used to pay the final bill. Anything left of the deposit is refunded to the tenant.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

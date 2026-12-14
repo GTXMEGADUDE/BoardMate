@@ -1,0 +1,38 @@
+@model IEnumerable<BoardMate.Models.Notification>
+
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Notifications</h1>
+        <p class="subtitle">@Model.Count(n => !n.IsRead) unread</p>
+    </div>
+    @if (Model.Any(n => !n.IsRead))
+    {
+        <form asp-action="MarkAllRead" method="post">
+            <button type="submit" class="btn btn-outline-secondary">Mark all as read</button>
+        </form>
+    }
+</div>
+
+<div class="list-group">
+    @foreach (var notification in Model)
+    {
+        <a asp-action="Open" asp-route-id="@notification.Id"
+           class="list-group-item list-group-item-action @(notification.IsRead ? "" : "list-group-item-warning")">
+            <div class="d-flex justify-content-between">
+                <strong>@notification.Title</strong>
+                <small class="text-muted">@notification.DateSent.ToString("MMM d, yyyy h:mm tt")</small>
+            </div>
+            <div class="small">@notification.Message</div>
+        </a>
+    }
+    @if (!Model.Any())
+    {
+        <div class="list-group-item text-muted">
+            You have no notifications. Bills, payments, reminders and notices will appear here.
+        </div>
+    }
+</div>

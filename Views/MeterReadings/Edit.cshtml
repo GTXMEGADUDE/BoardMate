@@ -1,0 +1,44 @@
+@model BoardMate.ViewModels.MeterReadingFormViewModel
+
+@{
+    ViewData["Title"] = "Edit Meter Reading";
+    bool alreadyBilled = ViewBag.AlreadyBilled;
+}
+
+<h1>Edit Meter Reading</h1>
+
+@if (alreadyBilled)
+{
+    <div class="alert alert-warning">
+        Bills for @Model.PeriodName were already generated. Changing this reading will not change those bills.
+        Delete and regenerate the bills of this month if the reading was wrong.
+    </div>
+}
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <partial name="_ReadingFields" model="Model" />
+
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/meter.js" asp-append-version="true"></script>
+}

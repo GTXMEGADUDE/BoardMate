@@ -1,0 +1,94 @@
+@model BoardMate.Models.Tenant
+
+@{
+    ViewData["Title"] = "Final Bill and Deposit Settlement";
+    var bill = (Bill)ViewBag.Bill;
+    var payments = (List<Payment>)ViewBag.Payments;
+    var setting = (Setting)ViewBag.Setting;
+    string lastBed = ViewBag.LastBed;
+}
+
+<div class="page-header no-print">
+    <h1>Final Bill and Deposit Settlement</h1>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+        @if (bill.Balance > 0)
+        {
+            <a asp-controller="Payments" asp-action="Create" asp-route-tenantId="@Model.Id" class="btn btn-success">Record Payment</a>
+        }
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Back to Tenant</a>
+    </div>
+</div>
+
+<div class="receipt" style="max-width:760px">
+    <div class="d-flex justify-content-between">
+        <div>
+            <div class="fw-bold fs-5">@setting.BoardingHouseName</div>
+            <div class="small text-muted">@setting.Address &middot; @setting.ContactNumber</div>
+        </div>
+        <div class="text-end">
+            <div class="receipt-title">Final Bill</div>
+            <div class="fw-semibold">@bill.BillNumber</div>
+        </div>
+    </div>
+    <hr />
+
+    <dl class="row small">
+        <dt class="col-sm-4">Tenant</dt>
+        <dd class="col-sm-8">@Model.FullName</dd>
+        <dt class="col-sm-4">Last Bed</dt>
+        <dd class="col-sm-8">@lastBed</dd>
+        <dt class="col-sm-4">Stay</dt>
+        <dd class="col-sm-8">@Model.MoveInDate.ToString("MMMM d, yyyy") to @Model.MoveOutDate?.ToString("MMMM d, yyyy")</dd>
+    </dl>
+
+    <table class="table table-sm">
+        <tbody>
+            <tr><td>Rent (@bill.DaysStayed day(s) this month)</td><td class="num">₱@bill.RentAmount.ToString("N2")</td></tr>
+            <tr><td>Final electricity</td><td class="num">₱@bill.ElectricShare.ToString("N2")</td></tr>
+            <tr><td>Final water</td><td class="num">₱@bill.WaterShare.ToString("N2")</td></tr>
+            @if (bill.ApplianceFee > 0)
+            {
+                <tr><td>Appliance fee</td><td class="num">₱@bill.ApplianceFee.ToString("N2")</td></tr>
+            }
+            @if (bill.OtherCharges > 0)
+            {
+                <tr><td>Damage / other charges: @bill.OtherChargesDescription</td><td class="num">₱@bill.OtherCharges.ToString("N2")</td></tr>
+            }
+            @if (bill.LateFee > 0)
+            {
+                <tr><td>Late fee</td><td class="num">₱@bill.LateFee.ToString("N2")</td></tr>
+            }
+            <tr><td>Unpaid balance from earlier bills</td><td class="num">₱@bill.PreviousBalance.ToString("N2")</td></tr>
+            <tr class="fw-bold"><td>Total final bill</td><td class="num">₱@bill.TotalAmount.ToString("N2")</td></tr>
+        </tbody>
+    </table>
+
+    <h3 class="mt-4">Deposit Settlement</h3>
+    <table class="table table-sm">
+        <tbody>
+            <tr><td>Deposit held</td><td class="num">₱@Model.DepositPaid.ToString("N2")</td></tr>
+            <tr><td>Less: applied to the final bill</td><td class="num">(₱@Model.DepositApplied.ToString("N2"))</td></tr>
+            <tr class="fw-bold"><td>Deposit to refund to the tenant</td><td class="num text-success">₱@Model.DepositRefund.ToString("N2")</td></tr>
+        </tbody>
+    </table>
+
+    <table class="table table-sm">
+        <tbody>
+            <tr><td>Total final bill</td><td class="num">₱@bill.TotalAmount.ToString("N2")</td></tr>
+            @foreach (var payment in payments)
+            {
+                <tr><td>Less: @payment.PaymentFor (@payment.ReceiptNumber, @payment.PaymentDate.ToString("MMM d"))</td><td class="num">(₱@payment.Amount.ToString("N2"))</td></tr>
+            }
+            <tr class="fw-bold">
+                <td>Remaining balance to collect</td>
+                <td class="num @(bill.Balance > 0 ? "text-danger" : "")">₱@Math.Max(0, bill.Balance).ToString("N2")</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="row mt-5 small text-center">
+        <div class="col-6"><div class="border-top pt-1">Tenant signature</div></div>
+        <div class="col-6"><div class="border-top pt-1">Owner / Caretaker signature</div></div>
+    </div>
+</div>

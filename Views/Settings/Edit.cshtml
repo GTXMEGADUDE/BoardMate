@@ -1,0 +1,92 @@
+@model BoardMate.ViewModels.SettingFormViewModel
+
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<h1>Settings &amp; Rates</h1>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <h2 class="h6 text-uppercase text-muted mb-3">Boarding House</h2>
+            <div class="row">
+                <div class="col-md-6 form-group mb-3">
+                    <label asp-for="BoardingHouseName" class="form-label">Boarding House Name</label>
+                    <input asp-for="BoardingHouseName" class="form-control" />
+                    <span asp-validation-for="BoardingHouseName" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 form-group mb-3">
+                    <label asp-for="OwnerName" class="form-label">Owner Name</label>
+                    <input asp-for="OwnerName" class="form-control" />
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-8 form-group mb-3">
+                    <label asp-for="Address" class="form-label">Address</label>
+                    <input asp-for="Address" class="form-control" />
+                </div>
+                <div class="col-md-4 form-group mb-3">
+                    <label asp-for="ContactNumber" class="form-label">Contact Number</label>
+                    <input asp-for="ContactNumber" class="form-control" type="tel" inputmode="numeric" maxlength="12" pattern="\d{1,12}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,12)" />
+                </div>
+            </div>
+
+            <h2 class="h6 text-uppercase text-muted mt-3 mb-3">Billing</h2>
+            <div class="row">
+                <div class="col-md-3 form-group mb-3">
+                    <label asp-for="ElectricRate" class="form-label">Electric Rate per kWh</label>
+                    <input asp-for="ElectricRate" type="number" step="0.01" min="0" class="form-control" />
+                    <span asp-validation-for="ElectricRate" class="text-danger"></span>
+                </div>
+                <div class="col-md-3 form-group mb-3">
+                    <label asp-for="WaterRate" class="form-label">Water Rate per cu. m.</label>
+                    <input asp-for="WaterRate" type="number" step="0.01" min="0" class="form-control" />
+                    <span asp-validation-for="WaterRate" class="text-danger"></span>
+                </div>
+                <div class="col-md-3 form-group mb-3">
+                    <label asp-for="DueDay" class="form-label">Due Day (next month)</label>
+                    <input asp-for="DueDay" type="number" min="1" max="28" class="form-control" />
+                    <span asp-validation-for="DueDay" class="text-danger"></span>
+                </div>
+                <div class="col-md-3 form-group mb-3">
+                    <label asp-for="LateFee" class="form-label">Late Fee</label>
+                    <input asp-for="LateFee" type="number" step="0.01" min="0" class="form-control" />
+                    <span asp-validation-for="LateFee" class="text-danger"></span>
+                </div>
+            </div>
+            <p class="small text-muted">
+                Example: with due day @Model.DueDay, the bill for November is due on December @Model.DueDay.
+                The default rates are filled in when the caretaker adds a meter reading.
+            </p>
+
+            <h2 class="h6 text-uppercase text-muted mt-3 mb-3">House Rules</h2>
+            <div class="row">
+                <div class="col-md-3 form-group mb-3">
+                    <label asp-for="Curfew" class="form-label">Curfew</label>
+                    <input asp-for="Curfew" class="form-control" placeholder="e.g. 10:00 PM" />
+                </div>
+                <div class="col-md-9 form-group mb-3">
+                    <label asp-for="HouseRules" class="form-label">House Rules (short)</label>
+                    <textarea asp-for="HouseRules" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Settings
+            </button>
+
+            <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

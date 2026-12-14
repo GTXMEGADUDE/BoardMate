@@ -1,0 +1,119 @@
+@model BoardMate.ViewModels.PaymentFormViewModel
+
+@{
+    ViewData["Title"] = "Record Payment";
+}
+
+<h1>Record Payment</h1>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger"></div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="TenantId" class="form-label">Tenant</label>
+                        <select asp-for="TenantId" asp-items="ViewBag.TenantList" class="form-select">
+                            <option value="0">- Select a tenant -</option>
+                        </select>
+                        <span asp-validation-for="TenantId" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 form-group mb-3">
+                            <label asp-for="PaymentFor" class="form-label">Payment For</label>
+                            <select asp-for="PaymentFor" asp-items="ViewBag.PaymentForList" class="form-select"></select>
+                            <span asp-validation-for="PaymentFor" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 form-group mb-3">
+                            <label asp-for="Amount" class="form-label">Amount</label>
+                            <input asp-for="Amount"
+                                   type="number"
+                                   step="0.01"
+                                   min="0"
+                                   class="form-control" />
+                            <span asp-validation-for="Amount" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 form-group mb-3">
+                            <label asp-for="PaymentDate" class="form-label">Payment Date</label>
+                            <input asp-for="PaymentDate" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            <span asp-validation-for="PaymentDate" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 form-group mb-3">
+                            <label asp-for="Method" class="form-label">Payment Method</label>
+                            <select asp-for="Method" asp-items="ViewBag.MethodList" class="form-select"></select>
+                            <span asp-validation-for="Method" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 form-group mb-3">
+                            <label asp-for="ReferenceNumber" class="form-label">Reference No.</label>
+                            <input asp-for="ReferenceNumber" class="form-control" placeholder="For GCash / Maya / bank" />
+                            <span asp-validation-for="ReferenceNumber" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Remarks" class="form-label">Remarks</label>
+                        <input asp-for="Remarks" class="form-control" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Save Payment &amp; Print Receipt
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-secondary">
+                        Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">Tenant Account</div>
+            <div class="card-body" id="tenantInfo">
+                <p class="text-muted mb-0">Select a tenant to see the balance.</p>
+            </div>
+        </div>
+        <p class="small text-muted mt-3">
+            Monthly bill payments go to the tenant's newest bill, which already includes any unpaid balance.
+            Partial payments are allowed; the rest is carried over to the next bill.
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var select = document.getElementById('TenantId');
+            var info = document.getElementById('tenantInfo');
+            var peso = function (n) { return '₱' + Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+
+            function load() {
+                if (select.value === '0') {
+                    info.innerHTML = '<p class="text-muted mb-0">Select a tenant to see the balance.</p>';
+                    return;
+                }
+                fetch('@Url.Action("TenantBalance")?tenantId=' + encodeURIComponent(select.value))
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        info.innerHTML =
+                            '<div class="stat-label">Balance to pay</div>' +
+                            '<div class="stat-value ' + (data.balance > 0 ? 'text-danger' : 'text-success') + '">' + peso(data.balance) + '</div>' +
+                            '<div class="small text-muted mb-2"></div>' +
+                            '<div class="small">Deposit: ' + peso(data.depositPaid) + ' paid of ' + peso(data.depositRequired) + '</div>';
+                        info.querySelector('.text-muted').textContent = data.bill ? 'Bill ' + data.bill : 'No unpaid bill';
+                    });
+            }
+
+            select.addEventListener('change', load);
+            load();
+        })();
+    </script>
+}

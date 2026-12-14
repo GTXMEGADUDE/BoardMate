@@ -1,0 +1,30 @@
+@model BoardMate.ViewModels.BedFormViewModel
+
+@{
+    ViewData["Title"] = "Add Bed";
+}
+
+<h1>Add New Bed</h1>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <partial name="_BedFields" model="Model" />
+
+            <button type="submit" class="btn btn-primary">
+                Save Bed
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

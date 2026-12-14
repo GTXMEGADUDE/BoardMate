@@ -1,0 +1,34 @@
+@model BoardMate.Models.Notice
+
+@{
+    ViewData["Title"] = "Delete Notice";
+}
+
+<h1>Delete Notice</h1>
+
+<div class="alert alert-warning">
+    Are you sure you want to delete this notice?
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Title</dt>
+    <dd class="col-sm-9">@Model.Title</dd>
+
+    <dt class="col-sm-3">Category</dt>
+    <dd class="col-sm-9">@Model.Category</dd>
+
+    <dt class="col-sm-3">Date Posted</dt>
+    <dd class="col-sm-9">@Model.DatePosted.ToString("MMMM d, yyyy")</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger">
+        Confirm Delete
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Cancel
+    </a>
+</form>

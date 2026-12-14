@@ -1,0 +1,117 @@
+@model BoardMate.ViewModels.BillListViewModel
+
+@{
+    ViewData["Title"] = "Bills";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Bills</h1>
+        <p class="subtitle">
+            @Model.TotalBills bill(s) &middot; Total ₱@Model.TotalAmount.ToString("N2") &middot;
+            Unpaid ₱@Model.TotalUnpaid.ToString("N2")
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Overdue" class="btn btn-outline-danger">Overdue Accounts</a>
+        <a asp-action="Generate" class="btn btn-primary">
+            Generate Monthly Bills
+        </a>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form asp-action="Index" method="get" class="d-flex flex-wrap gap-2 align-items-center">
+        <input type="search" name="searchTerm" value="@Model.SearchTerm" placeholder="Tenant name" class="form-control w-auto" />
+        <input type="number" name="year" value="@Model.Year" placeholder="Year" class="form-control w-auto" style="max-width:110px" />
+        <select name="month" class="form-select w-auto">
+            <option value="">All months</option>
+            @for (int m = 1; m <= 12; m++)
+            {
+                <option value="@m" selected="@(Model.Month == m)">@(new DateTime(2000, m, 1).ToString("MMMM"))</option>
+            }
+        </select>
+        <select name="status" class="form-select w-auto">
+            <option value="">All statuses</option>
+            @foreach (var s in new[] { "Unpaid", "Partial", "Overdue", "Paid", "Carried Over" })
+            {
+                <option value="@s" selected="@(Model.Status == s)">@s</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-outline-secondary">Filter</button>
+        <a asp-action="Index" class="btn btn-link">Clear</a>
+    </form>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Bill No.</th>
+            <th>Tenant</th>
+            <th>Period</th>
+            <th class="num">Rent</th>
+            <th class="num">Utilities</th>
+            <th class="num">Others</th>
+            <th class="num">Prev. Balance</th>
+            <th class="num">Total</th>
+            <th class="num">Paid</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var bill in Model.Bills)
+        {
+            <tr>
+                <td>@bill.BillNumber</td>
+                <td><a asp-controller="Tenants" asp-action="Details" asp-route-id="@bill.TenantId">@Model.TenantNames.GetValueOrDefault(bill.TenantId)</a></td>
+                <td>@bill.PeriodName @(bill.IsFinalBill ? "(final)" : "")</td>
+                <td class="num">@bill.RentAmount.ToString("N2")</td>
+                <td class="num">@((bill.ElectricShare + bill.WaterShare).ToString("N2"))</td>
+                <td class="num">@((bill.ApplianceFee + bill.OtherCharges + bill.LateFee).ToString("N2"))</td>
+                <td class="num">@bill.PreviousBalance.ToString("N2")</td>
+                <td class="num fw-semibold">₱@bill.TotalAmount.ToString("N2")</td>
+                <td class="num">₱@bill.AmountPaid.ToString("N2")</td>
+                <td>@bill.DueDate.ToString("MMM d, yyyy")</td>
+                <td><partial name="_BillStatus" model="bill.Status" /></td>
+                <td class="text-nowrap">
+                    <a asp-action="Details"
+                       asp-route-id="@bill.Id"
+                       class="btn btn-info btn-sm">Details</a>
+
+                    @if (!bill.IsCarriedOver)
+                    {
+                        <a asp-action="Edit"
+                           asp-route-id="@bill.Id"
+                           class="btn btn-warning btn-sm">Edit</a>
+                    }
+
+                    @if (!bill.IsCarriedOver && bill.Balance > 0)
+                    {
+                        <a asp-controller="Payments" asp-action="Create"
+                           asp-route-tenantId="@bill.TenantId"
+                           class="btn btn-success btn-sm text-nowrap">Record Payment</a>
+                    }
+                </td>
+            </tr>
+        }
+        @if (!Model.Bills.Any())
+        {
+            <tr><td colspan="12" class="text-muted">No bills found.</td></tr>
+        }
+    </tbody>
+</table>
+
+<partial name="_Pagination" model='new PaginationViewModel
+{
+    CurrentPage = Model.CurrentPage,
+    TotalPages = Model.TotalPages,
+    RouteValues = new Dictionary<string, string>
+    {
+        ["searchTerm"] = Model.SearchTerm,
+        ["year"] = Model.Year?.ToString() ?? "",
+        ["month"] = Model.Month?.ToString() ?? "",
+        ["status"] = Model.Status ?? ""
+    }
+}' />

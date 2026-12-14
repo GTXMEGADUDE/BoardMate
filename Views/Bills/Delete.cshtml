@@ -1,0 +1,42 @@
+@model BoardMate.Models.Bill
+
+@{
+    ViewData["Title"] = "Delete Bill";
+    var tenant = (Tenant?)ViewBag.Tenant;
+}
+
+<h1>Delete Bill</h1>
+
+<div class="alert alert-warning">
+    Are you sure you want to delete this bill? Only bills without payments can be deleted.
+    If this bill carried an older balance, the older bill becomes open again.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Bill No.</dt>
+    <dd class="col-sm-9">@Model.BillNumber</dd>
+
+    <dt class="col-sm-3">Tenant</dt>
+    <dd class="col-sm-9">@tenant?.FullName</dd>
+
+    <dt class="col-sm-3">Period</dt>
+    <dd class="col-sm-9">@Model.PeriodName</dd>
+
+    <dt class="col-sm-3">Total</dt>
+    <dd class="col-sm-9">₱@Model.TotalAmount.ToString("N2")</dd>
+
+    <dt class="col-sm-3">Amount Paid</dt>
+    <dd class="col-sm-9">₱@Model.AmountPaid.ToString("N2")</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger">
+        Confirm Delete
+    </button>
+
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">
+        Cancel
+    </a>
+</form>

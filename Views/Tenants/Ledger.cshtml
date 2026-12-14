@@ -1,0 +1,70 @@
+@model List<BoardMate.ViewModels.LedgerEntry>
+
+@{
+    var tenant = (Tenant)ViewBag.Tenant;
+    var setting = (Setting)ViewBag.Setting;
+    ViewData["Title"] = "Ledger - " + tenant.FullName;
+    bool isStaff = User.IsStaff();
+}
+
+<div class="page-header">
+    <div>
+        <h1>Statement of Account</h1>
+        <p class="subtitle">@tenant.FullName &middot; @setting.BoardingHouseName</p>
+    </div>
+    <div class="d-flex gap-2 no-print">
+        <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print / Save as PDF</button>
+        @if (isStaff)
+        {
+            <a asp-controller="Tenants" asp-action="Details" asp-route-id="@tenant.Id" class="btn btn-secondary">Back to Tenant</a>
+        }
+        else
+        {
+            <a asp-controller="Portal" asp-action="Index" class="btn btn-secondary">Back</a>
+        }
+    </div>
+</div>
+
+<p class="print-only small">Printed on @DateTime.Now.ToString("MMMM d, yyyy h:mm tt")</p>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Reference</th>
+            <th class="num">Charges</th>
+            <th class="num">Payments</th>
+            <th class="num">Balance</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var entry in Model)
+        {
+            <tr>
+                <td>@entry.Date.ToString("MMM d, yyyy")</td>
+                <td>@entry.Description</td>
+                <td>@entry.Reference</td>
+                <td class="num">@(entry.Charge > 0 ? "₱" + entry.Charge.ToString("N2") : "")</td>
+                <td class="num">@(entry.Payment > 0 ? "₱" + entry.Payment.ToString("N2") : "")</td>
+                <td class="num fw-semibold">₱@entry.RunningBalance.ToString("N2")</td>
+            </tr>
+        }
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="6" class="text-muted">No charges or payments yet.</td></tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr class="fw-bold">
+            <td colspan="3">Totals</td>
+            <td class="num">₱@Model.Sum(e => e.Charge).ToString("N2")</td>
+            <td class="num">₱@Model.Sum(e => e.Payment).ToString("N2")</td>
+            <td class="num">₱@(Model.Count == 0 ? "0.00" : Model.Last().RunningBalance.ToString("N2"))</td>
+        </tr>
+    </tfoot>
+</table>
+
+<p class="small text-muted">
+    Deposit held: ₱@tenant.DepositPaid.ToString("N2") (not included in the balance above).
+</p>

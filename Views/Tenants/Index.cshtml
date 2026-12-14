@@ -1,0 +1,113 @@
+@model BoardMate.ViewModels.TenantListViewModel
+
+@{
+    ViewData["Title"] = "Tenants";
+}
+
+<div class="page-header">
+    <div>
+        <h1>@(Model.Archived ? "Archived Tenants" : "Tenants")</h1>
+        <p class="subtitle">@Model.TotalTenants record(s)</p>
+    </div>
+    <div class="d-flex gap-2">
+        @if (Model.Archived)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Back to Tenants</a>
+        }
+        else
+        {
+            <a asp-action="Index" asp-route-archived="true" class="btn btn-outline-secondary">Archived</a>
+        }
+        <a asp-action="Create" class="btn btn-primary">
+            Add New Tenant
+        </a>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <form asp-action="Index" method="get" class="row g-2 align-items-center">
+        <input type="hidden" name="archived" value="@Model.Archived.ToString().ToLower()" />
+        <div class="col-md-5">
+            <input type="search" name="searchTerm" value="@Model.SearchTerm" class="form-control"
+                   placeholder="Search name, school, guardian or contact number" />
+        </div>
+        <div class="col-md-3">
+            <select name="status" class="form-select">
+                <option value="">All statuses</option>
+                @foreach (var s in new[] { TenantStatus.Active, TenantStatus.Reserved, TenantStatus.MovedOut, TenantStatus.Cancelled })
+                {
+                    <option value="@s" selected="@(Model.Status == s)">@s</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-outline-secondary">Search</button>
+            <a asp-action="Index" class="btn btn-link">Clear</a>
+        </div>
+    </form>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>School / Workplace</th>
+            <th>Bed</th>
+            <th>Move-in</th>
+            <th>Status</th>
+            <th class="num">Balance</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var tenant in Model.Tenants)
+        {
+            decimal balance = Model.Balances.GetValueOrDefault(tenant.Id);
+            <tr>
+                <td>
+                    <a asp-action="Details" asp-route-id="@tenant.Id" class="fw-semibold">@tenant.LastName, @tenant.FirstName</a>
+                    <div class="small text-muted">@tenant.ContactNumber</div>
+                </td>
+                <td>@tenant.TenantType</td>
+                <td>@tenant.School</td>
+                <td>@(tenant.BedId != null ? Model.BedNames.GetValueOrDefault(tenant.BedId.Value, "-") : "-")</td>
+                <td>@tenant.MoveInDate.ToString("MMM d, yyyy")</td>
+                <td><partial name="_TenantStatus" model="tenant.Status" /></td>
+                <td class="num @(balance > 0 ? "text-danger fw-semibold" : "")">₱@balance.ToString("N2")</td>
+                <td>
+                    <a asp-action="Details"
+                       asp-route-id="@tenant.Id"
+                       class="btn btn-info btn-sm">Details</a>
+
+                    <a asp-action="Edit"
+                       asp-route-id="@tenant.Id"
+                       class="btn btn-warning btn-sm">Edit</a>
+
+                    @if (balance > 0)
+                    {
+                        <a asp-controller="Payments" asp-action="Create"
+                           asp-route-tenantId="@tenant.Id"
+                           class="btn btn-success btn-sm text-nowrap">Record Payment</a>
+                    }
+                </td>
+            </tr>
+        }
+        @if (!Model.Tenants.Any())
+        {
+            <tr><td colspan="8" class="text-muted">No tenants found.</td></tr>
+        }
+    </tbody>
+</table>
+
+<partial name="_Pagination" model='new PaginationViewModel
+{
+    CurrentPage = Model.CurrentPage,
+    TotalPages = Model.TotalPages,
+    RouteValues = new Dictionary<string, string>
+    {
+        ["searchTerm"] = Model.SearchTerm,
+        ["status"] = Model.Status ?? "",
+        ["archived"] = Model.Archived.ToString().ToLower()
+    }
+}' />

@@ -1,0 +1,37 @@
+@model BoardMate.ViewModels.NoticeFormViewModel
+
+@{
+    ViewData["Title"] = "Post Notice";
+}
+
+<h1>Post New Notice</h1>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <partial name="_NoticeFields" model="Model" />
+
+            <div class="form-check mb-3">
+                <input asp-for="NotifyTenants" class="form-check-input" />
+                <label asp-for="NotifyTenants" class="form-check-label">
+                    Also send it as an alert to all active tenants and their parents/guardians
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Post Notice
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

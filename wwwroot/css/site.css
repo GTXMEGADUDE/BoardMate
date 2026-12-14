@@ -1,0 +1,335 @@
+/* ------------------------------------------------------------ BoardMate */
+:root {
+    --bm-primary: #0f766e;
+    --bm-primary-dark: #115e59;
+    --bm-primary-soft: #f0fdfa;
+    --bm-ink: #0f172a;
+    --bm-muted: #64748b;
+    --bm-bg: #f5f6f8;
+    --bm-border: #e3e6ea;
+    --bm-available: #16a34a;
+    --bm-reserved: #d97706;
+    --bm-occupied: #dc2626;
+}
+
+html {
+    font-size: 15px;
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    background: var(--bm-bg);
+    color: var(--bm-ink);
+    margin-bottom: 90px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+a { color: var(--bm-primary); }
+a:hover { color: var(--bm-primary-dark); }
+
+.footer {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    padding: .9rem 0;
+    line-height: 1.4;
+    font-size: .8rem;
+    background: #fff;
+}
+
+/* ------------------------------------------------------------ navbar */
+.bm-navbar { background: var(--bm-ink); }
+.bm-navbar .nav-link { font-size: .92rem; }
+.bm-navbar .nav-link.active { color: #fff; box-shadow: inset 0 -2px 0 #2dd4bf; }
+
+.bm-logo {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--bm-primary);
+    color: #fff;
+    font-weight: 700;
+    font-size: .75rem;
+    margin-right: .45rem;
+    letter-spacing: .02em;
+}
+
+.bm-role-badge { background: rgba(255, 255, 255, .14); font-weight: 500; }
+.bm-bell-badge { position: absolute; top: 2px; left: 20px; font-size: .62rem; }
+.bm-bell { margin-right: .6rem; }
+
+/* ------------------------------------------------------------ bootstrap theme */
+.btn-primary {
+    --bs-btn-bg: var(--bm-primary);
+    --bs-btn-border-color: var(--bm-primary);
+    --bs-btn-hover-bg: var(--bm-primary-dark);
+    --bs-btn-hover-border-color: var(--bm-primary-dark);
+    --bs-btn-active-bg: var(--bm-primary-dark);
+    --bs-btn-active-border-color: var(--bm-primary-dark);
+    --bs-btn-disabled-bg: var(--bm-primary);
+    --bs-btn-disabled-border-color: var(--bm-primary);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--bm-primary);
+    --bs-btn-border-color: var(--bm-primary);
+    --bs-btn-hover-bg: var(--bm-primary);
+    --bs-btn-hover-border-color: var(--bm-primary);
+    --bs-btn-active-bg: var(--bm-primary);
+    --bs-btn-active-border-color: var(--bm-primary);
+}
+
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+    border-color: #5eead4;
+    box-shadow: 0 0 0 .2rem rgba(20, 184, 166, .2);
+}
+
+.form-check-input:checked { background-color: var(--bm-primary); border-color: var(--bm-primary); }
+
+h1 { font-size: 1.55rem; font-weight: 650; margin-bottom: 1rem; }
+h2 { font-size: 1.2rem; font-weight: 650; }
+h3 { font-size: 1.05rem; font-weight: 650; }
+
+.card { border-color: var(--bm-border); border-radius: .6rem; }
+.card-header { background: #fff; font-weight: 600; border-bottom-color: var(--bm-border); }
+
+.table { --bs-table-bg: #fff; vertical-align: middle; }
+.table > thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: #475569; background: #f8fafc; }
+.table td.num, .table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+dl.row dt { color: #475569; font-weight: 500; }
+
+/* ------------------------------------------------------------ page parts */
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+}
+.page-header h1 { margin: 0; }
+.page-header .subtitle { color: var(--bm-muted); font-size: .9rem; margin: .15rem 0 0; }
+
+.filter-bar {
+    background: #fff;
+    border: 1px solid var(--bm-border);
+    border-radius: .6rem;
+    padding: .75rem;
+    margin-bottom: 1rem;
+}
+
+.stat-card { height: 100%; }
+.stat-card .card-body { padding: 1rem 1.1rem; }
+.stat-label { color: var(--bm-muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+.stat-value { font-size: 1.65rem; font-weight: 700; line-height: 1.2; margin-top: .25rem; font-variant-numeric: tabular-nums; }
+.stat-note { color: var(--bm-muted); font-size: .8rem; }
+.stat-card.accent-danger { border-left: 4px solid var(--bm-occupied); }
+.stat-card.accent-success { border-left: 4px solid var(--bm-available); }
+.stat-card.accent-warning { border-left: 4px solid var(--bm-reserved); }
+.stat-card.accent-primary { border-left: 4px solid var(--bm-primary); }
+
+.money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ------------------------------------------------------------ bed status */
+.bed-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    border-radius: 6px;
+    padding: .15rem .5rem;
+    border: 1px solid;
+    font-size: .78rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.bed-Available { background: #dcfce7; border-color: var(--bm-available); color: #14532d; }
+.bed-Reserved { background: #fef3c7; border-color: var(--bm-reserved); color: #78350f; }
+.bed-Occupied { background: #fee2e2; border-color: var(--bm-occupied); color: #7f1d1d; }
+
+.bed-tile {
+    border: 1px solid;
+    border-radius: .5rem;
+    padding: .5rem .6rem;
+    font-size: .82rem;
+    min-height: 64px;
+}
+.bed-tile .bed-name { font-weight: 650; }
+.bed-tile a { color: inherit; }
+
+.room-card .card-header { display: flex; justify-content: space-between; align-items: center; }
+
+/* ------------------------------------------------------------ charts */
+.chart-bars { display: flex; align-items: flex-end; gap: .75rem; height: 180px; padding-top: 1.25rem; }
+.chart-bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.chart-bar .bar { width: 100%; max-width: 46px; background: var(--bm-primary); border-radius: 4px 4px 0 0; min-height: 2px; }
+.chart-bar .bar-value { font-size: .7rem; color: var(--bm-muted); margin-bottom: .2rem; white-space: nowrap; }
+.chart-bar .bar-label { font-size: .75rem; color: #475569; margin-top: .3rem; }
+
+.donut-legend { list-style: none; padding: 0; margin: 0; font-size: .85rem; }
+.donut-legend li { display: flex; align-items: center; gap: .5rem; margin-bottom: .35rem; }
+.donut-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+/* ------------------------------------------------------------ bill breakdown */
+.breakdown { list-style: none; padding: 0; margin: 0; font-size: .86rem; }
+.breakdown li { padding: .35rem 0; border-bottom: 1px dashed var(--bm-border); }
+.breakdown li:last-child { border-bottom: none; }
+
+.receipt {
+    max-width: 640px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid var(--bm-border);
+    border-radius: .6rem;
+    padding: 2rem;
+}
+.receipt .receipt-title { letter-spacing: .12em; font-size: .8rem; color: var(--bm-muted); text-transform: uppercase; }
+.receipt .receipt-amount { font-size: 2rem; font-weight: 700; }
+
+/* ------------------------------------------------------------ login */
+.auth-wrap { max-width: 980px; margin: 2rem auto; }
+.auth-hero {
+    background: linear-gradient(160deg, #0f172a 0%, #134e4a 100%);
+    color: #e2e8f0;
+    border-radius: .8rem;
+    padding: 2rem;
+    height: 100%;
+}
+.auth-hero h1 { color: #fff; font-size: 1.8rem; }
+.auth-hero li { margin-bottom: .35rem; }
+
+/* ------------------------------------------------------------ room plan viewer */
+.roomplan-view { position: relative; }
+.rp-svg { display: block; }
+.rp-svg * { vector-effect: non-scaling-stroke; }
+.rp-view { width: 100%; height: auto; max-height: 520px; margin: 0 auto; }
+.rp-label {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    paint-order: stroke;
+    stroke: #fff;
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+.rp-dim { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.rp-legend { display: flex; flex-wrap: wrap; gap: .9rem; justify-content: center; font-size: .8rem; color: #475569; margin-top: .5rem; }
+.rp-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.rp-legend i, .rp-dot { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid; display: inline-block; flex-shrink: 0; }
+.plan-empty {
+    border: 2px dashed var(--bm-border);
+    border-radius: .6rem;
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--bm-muted);
+}
+
+/* ------------------------------------------------------------ room plan designer */
+.rp-designer {
+    border: 1px solid var(--bm-border);
+    border-radius: .6rem;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 230px);
+    min-height: 600px;
+    overflow: hidden;
+}
+.rp-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    align-items: center;
+    padding: .5rem .75rem;
+    border-bottom: 1px solid var(--bm-border);
+    background: #fff;
+}
+.rp-body { display: flex; flex: 1; min-height: 0; }
+.rp-palette {
+    width: 196px;
+    flex-shrink: 0;
+    overflow-y: auto;
+    border-right: 1px solid var(--bm-border);
+    padding: .4rem .5rem .75rem;
+    background: #fafbfc;
+}
+.rp-group {
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--bm-muted);
+    margin: .6rem .15rem .3rem;
+    font-weight: 700;
+}
+.rp-palette-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
+.rp-tool {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .15rem;
+    border: 1px solid var(--bm-border);
+    background: #fff;
+    border-radius: .4rem;
+    padding: .35rem .15rem .3rem;
+    font-size: .68rem;
+    line-height: 1.15;
+    color: var(--bm-ink);
+    cursor: grab;
+    text-align: center;
+}
+.rp-tool:hover, .rp-tool:focus-visible { border-color: var(--bm-primary); background: var(--bm-primary-soft); outline: none; }
+.rp-tool:active { cursor: grabbing; }
+.rp-icon { width: 42px; height: 34px; display: block; }
+.rp-canvas-wrap { flex: 1; overflow: auto; background: #e9edf2; padding: 12px; min-width: 0; }
+.rp-edit { margin: 0 auto; touch-action: none; user-select: none; background: transparent; }
+.rp-edit .rp-shape { cursor: move; }
+.rp-edit .rp-shape:hover > .rp-hit { fill: rgba(37, 99, 235, .06); }
+.rp-handle-nw, .rp-handle-se { cursor: nwse-resize; }
+.rp-handle-ne, .rp-handle-sw { cursor: nesw-resize; }
+.rp-handle-n, .rp-handle-s { cursor: ns-resize; }
+.rp-handle-e, .rp-handle-w { cursor: ew-resize; }
+.rp-handle-rot { cursor: grab; }
+.rp-size-label { font-family: system-ui, sans-serif; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.rp-side {
+    width: 270px;
+    flex-shrink: 0;
+    overflow-y: auto;
+    border-left: 1px solid var(--bm-border);
+    padding: .75rem;
+    background: #fff;
+}
+.rp-side hr { margin: 1rem 0; }
+.rp-props-title { font-size: .85rem; font-weight: 700; display: flex; align-items: center; gap: .4rem; margin-bottom: .6rem; }
+.rp-props-icon .rp-icon { width: 30px; height: 24px; }
+.rp-help kbd { font-size: .7rem; padding: .05rem .3rem; }
+.rp-statusbar {
+    border-top: 1px solid var(--bm-border);
+    padding: .3rem .75rem;
+    font-size: .75rem;
+    color: var(--bm-muted);
+    background: #fafbfc;
+}
+
+@media (max-width: 991.98px) {
+    .rp-designer { height: auto; }
+    .rp-body { flex-direction: column; }
+    .rp-palette, .rp-side { width: 100%; border: none; border-bottom: 1px solid var(--bm-border); max-height: 260px; }
+    .rp-palette-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+    .rp-canvas-wrap { min-height: 460px; }
+}
+
+/* ------------------------------------------------------------ print (Save as PDF) */
+.print-only { display: none; }
+
+@media print {
+    .no-print, header, footer, .btn, .alert, .filter-bar { display: none !important; }
+    .print-only { display: block !important; }
+    body { background: #fff; margin: 0; font-size: 12px; }
+    .container-xl { max-width: 100%; padding: 0; }
+    .card { border: 1px solid #ccc; break-inside: avoid; }
+    .receipt { border: none; }
+    a { color: inherit; text-decoration: none; }
+    .rp-view { max-height: 380px; }
+}

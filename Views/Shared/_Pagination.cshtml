@@ -1,0 +1,20 @@
+@model BoardMate.ViewModels.PaginationViewModel
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="mt-3 no-print" aria-label="Pages">
+        <ul class="pagination justify-content-center">
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                var values = new Dictionary<string, string>(Model.RouteValues) { ["page"] = i.ToString() };
+                <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-all-route-data="values">
+                        @i
+                    </a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

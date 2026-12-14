@@ -1,0 +1,68 @@
+@model IEnumerable<BoardMate.Models.Notice>
+
+@{
+    ViewData["Title"] = "Notices";
+    string? category = ViewBag.Category;
+    var setting = (Setting)ViewBag.Setting;
+    var userNames = (Dictionary<int, string>)ViewBag.UserNames;
+    bool isStaff = User.IsStaff();
+}
+
+<div class="page-header">
+    <div>
+        <h1>Notices</h1>
+        <p class="subtitle">Announcements, house rules, curfew and reminders &middot; Curfew: @setting.Curfew</p>
+    </div>
+    @if (isStaff)
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            Post New Notice
+        </a>
+    }
+</div>
+
+<div class="mb-3 d-flex flex-wrap gap-2">
+    <a asp-action="Index" class="btn btn-sm @(category == null ? "btn-dark" : "btn-outline-secondary")">All</a>
+    @foreach (var c in Notice.Categories)
+    {
+        <a asp-action="Index" asp-route-category="@c" class="btn btn-sm @(category == c ? "btn-dark" : "btn-outline-secondary")">@c</a>
+    }
+</div>
+
+<div class="row g-3">
+    @foreach (var notice in Model)
+    {
+        <div class="col-md-6">
+            <div class="card h-100 @(notice.IsPinned ? "border-primary" : "")">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge text-bg-light border">@notice.Category</span>
+                        @if (notice.IsPinned)
+                        {
+                            <span class="badge text-bg-primary">Pinned</span>
+                        }
+                    </div>
+                    <h2 class="h5"><a asp-action="Details" asp-route-id="@notice.Id" class="text-decoration-none text-dark">@notice.Title</a></h2>
+                    <p class="mb-2" style="white-space:pre-line">@notice.Message</p>
+                    <div class="small text-muted">Posted @notice.DatePosted.ToString("MMM d, yyyy") by @userNames.GetValueOrDefault(notice.PostedByUserId ?? 0, "-")</div>
+                </div>
+                @if (isStaff)
+                {
+                    <div class="card-footer bg-white border-0 pt-0">
+                        <a asp-action="Edit"
+                           asp-route-id="@notice.Id"
+                           class="btn btn-warning btn-sm">Edit</a>
+
+                        <a asp-action="Delete"
+                           asp-route-id="@notice.Id"
+                           class="btn btn-danger btn-sm">Delete</a>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    @if (!Model.Any())
+    {
+        <p class="text-muted">No notices yet.</p>
+    }
+</div>

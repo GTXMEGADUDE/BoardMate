@@ -1,0 +1,47 @@
+@model BoardMate.Models.Room
+
+@{
+    ViewData["Title"] = "Delete Room";
+    int bedCount = ViewBag.BedCount;
+}
+
+<h1>Delete Room</h1>
+
+@if (bedCount > 0)
+{
+    <div class="alert alert-danger">
+        This room still has @bedCount bed(s). Delete or move its beds first.
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">
+        Are you sure you want to delete this room? Its room plan will also be removed.
+    </div>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Room Number</dt>
+    <dd class="col-sm-9">@Model.RoomNumber</dd>
+
+    <dt class="col-sm-3">Floor</dt>
+    <dd class="col-sm-9">@Model.Floor</dd>
+
+    <dt class="col-sm-3">Capacity</dt>
+    <dd class="col-sm-9">@Model.Capacity persons</dd>
+
+    <dt class="col-sm-3">Rate per Bed</dt>
+    <dd class="col-sm-9">₱@Model.MonthlyRate.ToString("N2")</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger" disabled="@(bedCount > 0)">
+        Confirm Delete
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Cancel
+    </a>
+</form>
